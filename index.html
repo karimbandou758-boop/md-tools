@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MD Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf2f0; --surface:#ffffff; --surface2:#f2f7f5; --ink:#10201d; --muted:#5b6f6a;
+  --line:#d7e4df; --teal:#073b3a; --teal2:#0a5a54; --accent:#ffb703; --accent-ink:#3a2a00;
+  --good:#0e7c6b; --bad:#c0392b; --shadow:0 10px 30px rgba(7,59,58,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#061615; --surface:#0c2422; --surface2:#102e2b; --ink:#e8f3f0; --muted:#9db8b2;
+    --line:#1d3d39; --teal:#0a4f4a; --teal2:#0e6b62; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:26px;color:#fff;
+  background:linear-gradient(135deg,#052e2c 0%,#0a5a54 58%,#0e7c6b 100%);
+  padding:28px 24px 24px;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:240px;height:240px;
+  border-radius:50%;background:rgba(255,183,3,.16)}
+.hero::before{content:"";position:absolute;inset-inline-start:-40px;bottom:-90px;width:200px;height:200px;
+  border-radius:50%;background:rgba(255,255,255,.07)}
+.hero h1{position:relative;z-index:1;margin:0 0 8px;font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.25}
+.hero h1 .num{color:var(--accent)}
+.hero p{position:relative;z-index:1;margin:0;max-width:560px;color:#d7ece7;font-size:16px;line-height:1.8}
+.hero-badges{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero-badges span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+  padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.search{position:relative;z-index:1;margin-top:20px;display:flex;align-items:center;gap:10px;
+  background:#fff;border-radius:16px;padding:6px 14px;min-height:54px}
+.search svg{flex:none;color:#5b6f6a}
+.search input{flex:1;border:0;outline:0;background:transparent;color:#10201d;font-size:16px;min-height:42px}
+.search input::placeholder{color:#8aa39c}
+
+/* ---------- categories + grid ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;min-height:42px}
+.chip.active{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){.chip.active{background:var(--teal2)}}
+.count-line{color:var(--muted);font-size:14px;margin:10px 2px 14px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+@media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+.card{display:flex;flex-direction:column;gap:10px;text-align:start;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-height:132px;
+  box-shadow:0 2px 10px rgba(7,59,58,.05);transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--teal2)}
+.card .tile{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.card .tile svg{width:24px;height:24px}
+.card h3{margin:0;font-size:16.5px;font-weight:800;line-height:1.4}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+.card .go{margin-top:auto;font-size:13px;font-weight:800;color:var(--teal2)}
+@media (prefers-color-scheme: dark){.card .go{color:#5fd3c2}}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 16px;background:var(--surface);
+  border:1px dashed var(--line);border-radius:var(--radius);line-height:1.9}
+
+/* ---------- tool view ---------- */
+.toolview{display:none}
+.toolview.open{display:block}
+.home.hide{display:none}
+.back{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:999px;padding:10px 18px;font-weight:800;min-height:44px;margin-bottom:16px}
+.tool-head{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.tool-head .tile{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;flex:none}
+.tool-head .tile svg{width:30px;height:30px}
+.tool-head h2{margin:0 0 4px;font-size:clamp(22px,5vw,30px);font-weight:900}
+.tool-head p{margin:0;color:var(--muted);line-height:1.7}
+.panel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:22px;box-shadow:var(--shadow)}
+.panel.open{display:block}
+@media (max-width:560px){.panel{padding:16px}.wrap{padding:12px 12px 40px}}
+
+/* ---------- forms ---------- */
+label.f{display:block;font-weight:800;font-size:14px;margin:0 0 8px}
+.field{margin-bottom:16px}
+input[type=text],input[type=url],input[type=number],input[type=date],input[type=email],input[type=tel],
+input[type=password],select,textarea{width:100%;background:var(--surface2);border:1.5px solid var(--line);
+  border-radius:14px;padding:12px 14px;min-height:48px;font-size:15.5px}
+textarea{min-height:130px;resize:vertical;line-height:1.8}
+input:focus,select:focus,textarea:focus{border-color:var(--teal2);outline:none}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:140px}
+.row .narrow{flex:0 1 160px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
+  padding:12px 20px;font-weight:800;font-size:15px;min-height:48px;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal2)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.small{padding:8px 14px;min-height:40px;font-size:13.5px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:26px 16px;text-align:center;
+  background:var(--surface2);cursor:pointer;transition:border-color .15s}
+.drop:hover,.drop.over{border-color:var(--teal2)}
+.drop b{display:block;font-size:16px;margin-bottom:6px}
+.drop span{color:var(--muted);font-size:13.5px;line-height:1.7}
+.drop input{display:none}
+input[type=range]{width:100%;accent-color:var(--teal2);min-height:36px}
+input[type=color]{width:56px;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);padding:4px;cursor:pointer}
+.checks{display:flex;flex-wrap:wrap;gap:10px}
+.checks label{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);
+  border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.checks input{width:20px;height:20px;accent-color:var(--teal2)}
+.result{margin-top:18px;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.result:empty{display:none}
+.result h4{margin:0 0 10px;font-size:15px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px}
+.kv b{display:block;font-size:19px;font-weight:900;word-break:break-word}
+.kv span{color:var(--muted);font-size:12.5px;font-weight:700}
+.note{color:var(--muted);font-size:13.5px;line-height:1.85;margin-top:14px}
+.note.warn{color:var(--bad);font-weight:700}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+.ltr{direction:ltr;text-align:left}
+img.preview,canvas.preview{max-width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin:14px auto}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.thumbs figure{margin:0;width:92px}
+.thumbs img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.thumbs figcaption{font-size:11.5px;color:var(--muted);text-align:center;margin-top:4px;word-break:break-all}
+.filelist{margin:14px 0 0;padding:0;list-style:none}
+.filelist li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:14px}
+.filelist span{color:var(--muted);flex:none}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.swatch{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);
+  padding:0;min-width:96px;text-align:center}
+.swatch i{display:block;height:52px}
+.swatch b{display:block;padding:7px 4px;font-size:12.5px;direction:ltr}
+.meter{height:12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:var(--bad);transition:width .3s,background .3s}
+.big{font-size:clamp(34px,9vw,54px);font-weight:900;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+.center{text-align:center}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.preset{width:44px;height:44px;border-radius:13px;border:2px solid var(--line);padding:0}
+.preset.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.toast{position:fixed;inset-inline:0;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;justify-content:center;pointer-events:none;z-index:60;padding:0 16px}
+.toast span{background:var(--teal);color:#fff;font-weight:800;padding:13px 22px;border-radius:999px;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s}
+.toast.show span{opacity:1;transform:none}
+video.cam{width:100%;max-height:380px;border-radius:16px;background:#000;display:none;margin-top:14px}
+#drawCanvas{width:100%;height:380px;background:#fff;border:1.5px solid var(--line);border-radius:16px;touch-action:none;display:block}
+.pdfbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pdfbar b{min-width:110px;text-align:center}
+iframe.pdfFrame{width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;margin-top:14px;background:#fff}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px;line-height:1.9}
+
+/* ---------- benefit guide ---------- */
+.guide{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:22px;box-shadow:var(--shadow)}
+.guide h2{margin:0 0 6px;font-size:clamp(21px,4.5vw,28px);font-weight:900}
+.guide .lead{margin:0 0 18px;color:var(--muted);line-height:1.85;font-size:15.5px}
+.guide .lead b{color:var(--ink)}
+.benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.benefit{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface2)}
+.benefit h3{margin:0 0 8px;font-size:16px;font-weight:900}
+.benefit ol{margin:0;padding-inline-start:20px;color:var(--muted);font-size:14px;line-height:1.9}
+.benefit ol b{color:var(--ink)}
+.benefit .try{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.try button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 13px;font-weight:800;font-size:13px;min-height:38px}
+.try button:hover{border-color:var(--teal2);color:var(--teal2)}
+.road{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.road h3{margin:0 0 12px;font-size:18px;font-weight:900}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;
+  display:grid;place-items:center;font-weight:900}
+.step b{display:block;margin-bottom:3px}
+.step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.8}
+.tool-benefit{margin:0 0 16px;background:rgba(255,183,3,.16);border:1px solid rgba(183,121,31,.35);
+  border-radius:14px;padding:13px 16px;line-height:1.85;font-size:14.5px}
+.tool-benefit b{font-weight:900}
+@media (max-width:560px){.guide{padding:16px}.benefits,.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <div class="home" id="home">
+    <section class="hero">
+      <h1><span class="num">30</span> أداة في تطبيق واحد</h1>
+      <p>قارئ PDF، مولّد وقارئ QR، ضغط صور، تحويل ملفات، حاسبات وأدوات نصوص — كلش يشتغل على جهازك مباشرة، بلا ما ترفع ملفاتك لأي بلاصة.</p>
+      <div class="hero-badges">
+        <span>بلا إعلانات</span><span>بلا تسجيل</span><span>ملفاتك تبقى عندك</span><span>يشتغل بالهاتف</span>
+      </div>
+      <div class="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="text" placeholder="ابحث عن أداة… مثال: QR، PDF، ضغط صورة" aria-label="بحث عن أداة">
+      </div>
+    </section>
+
+    <section class="guide" id="guide" aria-label="كيفاش تستفيد من MD Tools">
+      <h2>كيفاش تستفيد منها؟</h2>
+      <p class="lead">الفكرة ماشي 30 أداة للزينة. الفايدة الحقيقية: <b>بلا ما تنزّل تطبيق جديد لكل مهمة صغيرة، وبلا إعلانات، وبلا ما ترفع ملفاتك لمواقع ما تعرفهاش.</b> كل ما تجيك مهمة، افتح هنا، اختر الأداة، كمّل، نزّل النتيجة، وسكّر. هاذو أمثلة من خدمتك أنت:</p>
+      <div class="benefits">
+        <article class="benefit">
+          <h3>لليوتيوب والمحتوى</h3>
+          <ol>
+            <li><b>صانع صورة نص</b> — منشور مربع للفيسبوك/إنستغرام في دقيقة.</li>
+            <li><b>ضغط صورة + تحويل صورة</b> — صغّر الصورة المصغّرة قبل الرفع.</li>
+            <li><b>عدّاد كلمات + قراءة بصوت</b> — راجع السيناريو واسمعه قبل التسجيل.</li>
+            <li><b>ألوان الصورة</b> — التقط ألوان صورة تعجبك وانسخها للتصميم.</li>
+          </ol>
+          <div class="try">
+            <button type="button" data-open-tool="quote">صانع صورة نص</button>
+            <button type="button" data-open-tool="compress">ضغط صورة</button>
+            <button type="button" data-open-tool="counter">عدّاد كلمات</button>
+          </div>
+        </article>
+        <article class="benefit">
+          <h3>للإحالات والتسويق</h3>
+          <ol>
+            <li><b>مولّد QR</b> — QR لرابط الإحالة ولا واتساب، يتحط في أي منشور.</li>
+            <li><b>دمج صور طويلة</b> — لقطات إثبات/نتائج في صورة واحدة واضحة.</li>
+            <li><b>صور إلى PDF</b> — اجمع صورك في ملف واحد تبعثو لأي واحد.</li>
+            <li><b>نسبة وربح</b> — احسب أرباحك ونسبك بلا غلطة.</li>
+          </ol>
+          <div class="try">
+            <button type="button" data-open-tool="qrgen">مولّد QR</button>
+            <button type="button" data-open-tool="longshot">دمج صور طويلة</button>
+            <button type="button" data-open-tool="percent">نسبة وخصم</button>
+          </div>
+        </article>
+        <article class="benefit">
+          <h3>لجمع الأصوات والتنظيم</h3>
+          <ol>
+            <li><b>مولّد QR</b> — QR لاستمارة التسجيل، الناس تمسح وتسجّل.</li>
+            <li><b>تحويل النص</b> — رتّب قائمة الأسماء واحذف المكرر.</li>
+            <li><b>قارئ PDF + صور إلى PDF</b> — اقرأ الوثائق وحوّل صور الأوراق لـ PDF.</li>
+            <li><b>عشوائي</b> — سحب رقم/قرعة بعدالة قدام الناس.</li>
+          </ol>
+          <div class="try">
+            <button type="button" data-open-tool="textcase">تحويل النص</button>
+            <button type="button" data-open-tool="img2pdf">صور إلى PDF</button>
+            <button type="button" data-open-tool="uuid">عشوائي وUUID</button>
+          </div>
+        </article>
+        <article class="benefit">
+          <h3>ليومك وحمايتك</h3>
+          <ol>
+            <li><b>كلمات سر قوية</b> — كلمة سر جديدة لكل حساب، ما تعاودش نفسها.</li>
+            <li><b>قارئ QR</b> — امسح أي QR قبل ما تفتح رابطو، شوف وين يديك.</li>
+            <li><b>معلومات ملف</b> — تأكد من حجم الملف وبصمتو قبل ما تبعثو.</li>
+            <li><b>مؤقّت بومودورو</b> — 25 دقيقة تركيز، 5 راحة، بلا تشتيت.</li>
+          </ol>
+          <div class="try">
+            <button type="button" data-open-tool="password">كلمات سر</button>
+            <button type="button" data-open-tool="qrread">قارئ QR</button>
+            <button type="button" data-open-tool="timer">بومودورو</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="road">
+        <h3>واصل المشوار — واش نديرو بعدها؟</h3>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><div><b>اليوم: جرّب 3 أدوات</b><p>مولّد QR، قارئ PDF، وصانع صورة نص. إذا خدمو عندك مليح، التطبيق راهو واجد للاستعمال اليومي.</p></div></div>
+          <div class="step"><span class="n">2</span><div><b>غدوة: طبّق في خدمة حقيقية</b><p>منشور واحد بـ QR + صورة مضغوطة، ولا قائمة أسماء منظفة. الاستفادة تجي من التطبيق، ماشي من القراءة.</p></div></div>
+          <div class="step"><span class="n">3</span><div><b>بعدها: نطوّرو حسب حاجتك</b><p>قولي واش نقصك ولا واش ما خدمش، ونزيدوه هنا. هكذا يكبر التطبيق على حساب خدمتك، ماشي عشوائياً.</p></div></div>
+        </div>
+        <p class="note">حدّ صريح باش ما تتفاجأش: تحميل فيديو يوتيوب/إنستغرام/تيك توك ما هوش مضمون من المتصفح (المنصات تمنعو)، والأداة تخدم الروابط المباشرة العامة برك. والملاحظات تعيش غير في الصفحة — نزّلها قبل ما تسكّر.</p>
+      </div>
+    </section>
+
+    <div class="chips" id="chips"></div>
+    <p class="count-line" id="countLine"></p>
+    <div class="grid" id="grid"></div>
+    <footer>MD Tools — صندوق أدواتك اليومي في بلاصة واحدة.</footer>
+  </div>
+
+  <!-- ================= TOOL VIEW ================= -->
+  <div class="toolview" id="toolview">
+    <button class="back" id="backBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      كل الأدوات
+    </button>
+    <div class="tool-head">
+      <div class="tile" id="toolTile"></div>
+      <div><h2 id="toolTitle"></h2><p id="toolDesc"></p></div>
+    </div>
+    <p class="tool-benefit" id="toolBenefit"></p>
+
+    <!-- 1 PDF reader -->
+    <section class="panel" id="panel-pdf">
+      <label class="drop" data-drop><b>اختر ملف PDF</b><span>اضغط هنا ولا اسحب الملف — يبقى على جهازك</span>
+        <input type="file" id="pdfFile" accept="application/pdf,.pdf"></label>
+      <div id="pdfArea"></div>
+      <div class="pdfbar" id="pdfBar" style="display:none">
+        <button class="btn ghost small" id="pdfPrev" type="button">السابقة</button>
+        <b id="pdfPageInfo"></b>
+        <button class="btn ghost small" id="pdfNext" type="button">التالية</button>
+        <button class="btn ghost small" id="pdfZoomOut" type="button">− تصغير</button>
+        <button class="btn ghost small" id="pdfZoomIn" type="button">+ تكبير</button>
+      </div>
+      <p class="note" id="pdfMsg"></p>
+    </section>
+
+    <!-- 2 images to PDF -->
+    <section class="panel" id="panel-img2pdf">
+      <label class="drop" data-drop><b>اختر الصور</b><span>تقدر تختار بزاف صور مرة واحدة، كل صورة تولّي صفحة</span>
+        <input type="file" id="i2pFiles" accept="image/*" multiple></label>
+      <div class="thumbs" id="i2pThumbs"></div>
+      <div class="field" style="margin-top:16px"><label class="f" for="i2pName">اسم ملف PDF</label>
+        <input type="text" id="i2pName" value="MD-images"></div>
+      <div class="btns"><button class="btn accent" id="i2pMake" type="button">اصنع PDF ونزّله</button></div>
+      <p class="note" id="i2pMsg"></p>
+    </section>
+
+    <!-- 3 long screenshot stitch -->
+    <section class="panel" id="panel-longshot">
+      <label class="drop" data-drop><b>اختر لقطات الشاشة بالترتيب</b><span>نلصقهم وحدة تحت وحدة في صورة طويلة واحدة</span>
+        <input type="file" id="lsFiles" accept="image/*" multiple></label>
+      <div class="thumbs" id="lsThumbs"></div>
+      <div class="btns">
+        <button class="btn" id="lsMake" type="button">ادمج الصور</button>
+        <button class="btn accent" id="lsDl" type="button" disabled>نزّل الصورة الطويلة</button>
+      </div>
+      <div id="lsOut"></div>
+      <p class="note" id="lsMsg"></p>
+    </section>
+
+    <!-- 4 compress image -->
+    <section class="panel" id="panel-compress">
+      <label class="drop" data-drop><b>اختر صورة للضغط</b><span>JPG ولا PNG ولا WebP</span>
+        <input type="file" id="cpFile" accept="image/*"></label>
+      <div class="row" style="margin-top:16px">
+        <div><label class="f" for="cpQuality">الجودة: <span id="cpQVal">75%</span></label>
+          <input type="range" id="cpQuality" min="10" max="100" value="75"></div>
+        <div><label class="f" for="cpWidth">أقصى عرض (بكسل)</label>
+          <select id="cpWidth"><option value="0">الحجم الأصلي</option><option value="1920">1920</option>
+          <option value="1280" selected>1280</option><option value="800">800</option><option value="480">480</option></select></div>
+        <div><label class="f" for="cpFormat">الصيغة</label>
+          <select id="cpFormat"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></div>
+      </div>
+      <div class="btns"><button class="btn" id="cpMake" type="button">اضغط</button>
+        <button class="btn accent" id="cpDl" type="button" disabled>نزّل المضغوطة</button></div>
+      <div class="result" id="cpResult"></div>
+      <div id="cpOut"></div>
+    </section>
+
+    <!-- 5 convert / resize / rotate -->
+    <section class="panel" id="panel-convert">
+      <label class="drop" data-drop><b>اختر صورة</b><span>بدّل الصيغة والحجم، دوّرها ولا اقلبها</span>
+        <input type="file" id="cvFile" accept="image/*"></label>
+      <div class="row" style="margin-top:16px">
+        <div><label class="f" for="cvFormat">الصيغة الجديدة</label>
+          <select id="cvFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></div>
+        <div><label class="f" for="cvW">العرض (بكسل)</label><input type="number" id="cvW" min="1" placeholder="الأصلي"></div>
+        <div><label class="f" for="cvH">الطول (بكسل)</label><input type="number" id="cvH" min="1" placeholder="تلقائي"></div>
+      </div>
+      <div class="btns">
+        <button class="btn ghost" id="cvRotate" type="button">تدوير 90°</button>
+        <button class="btn ghost" id="cvFlip" type="button">قلب أفقي</button>
+        <button class="btn accent" id="cvDl" type="button" disabled>نزّل الصورة</button>
+      </div>
+      <div id="cvOut"></div>
+      <p class="note" id="cvMsg"></p>
+    </section>
+
+    <!-- 6 palette + color converter -->
+    <section class="panel" id="panel-palette">
+      <label class="drop" data-drop><b>اختر صورة لاستخراج ألوانها</b><span>اضغط على أي بلاصة في الصورة باش تلقط لونها</span>
+        <input type="file" id="plFile" accept="image/*"></label>
+      <div id="plOut"></div>
+      <div class="swatches" id="plSwatches"></div>
+      <p class="note" id="plPicked"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <h4 style="margin:0 0 12px">محوّل ألوان</h4>
+      <div class="row">
+        <div class="narrow"><label class="f" for="plColor">اختر لون</label><input type="color" id="plColor" value="#0a5a54"></div>
+        <div><label class="f" for="plHex">HEX</label><input type="text" id="plHex" value="#0a5a54" class="ltr"></div>
+      </div>
+      <div class="result" id="plConv"></div>
+    </section>
+
+    <!-- 7 zip -->
+    <section class="panel" id="panel-zip">
+      <label class="drop" data-drop><b>اختر الملفات</b><span>أي نوع ملفات، نجمعهم لك في ZIP واحد</span>
+        <input type="file" id="zipFiles" multiple></label>
+      <ul class="filelist" id="zipList"></ul>
+      <div class="field" style="margin-top:16px"><label class="f" for="zipName">اسم ملف ZIP</label>
+        <input type="text" id="zipName" value="MD-files"></div>
+      <div class="btns"><button class="btn accent" id="zipMake" type="button">اصنع ZIP ونزّله</button></div>
+      <p class="note" id="zipMsg"></p>
+    </section>
+
+    <!-- 8 file info + hash -->
+    <section class="panel" id="panel-fileinfo">
+      <label class="drop" data-drop><b>اختر أي ملف</b><span>نعرض معلوماته وبصمته الرقمية SHA-256</span>
+        <input type="file" id="fiFile"></label>
+      <div class="result" id="fiResult"></div>
+      <div class="btns"><button class="btn ghost" id="fiCopy" type="button" disabled>انسخ البصمة</button></div>
+    </section>
+
+    <!-- 9 QR generator -->
+    <section class="panel" id="panel-qrgen">
+      <div class="field"><label class="f" for="qgType">نوع QR</label>
+        <select id="qgType"><option value="text">رابط / نص</option><option value="wifi">واي فاي</option>
+        <option value="wa">واتساب</option><option value="mail">بريد إلكتروني</option></select></div>
+      <div id="qgTextWrap" class="field"><label class="f" for="qgText">الرابط ولا النص</label>
+        <input type="text" id="qgText" placeholder="https://example.com" class="ltr"></div>
+      <div id="qgWifiWrap" style="display:none">
+        <div class="row">
+          <div><label class="f" for="qgSsid">اسم الشبكة</label><input type="text" id="qgSsid"></div>
+          <div><label class="f" for="qgPass">كلمة السر</label><input type="text" id="qgPass"></div>
+        </div>
+      </div>
+      <div id="qgWaWrap" style="display:none">
+        <div class="row">
+          <div><label class="f" for="qgPhone">رقم الهاتف (مع رمز البلد)</label><input type="tel" id="qgPhone" placeholder="2135xxxxxxxx" class="ltr"></div>
+          <div><label class="f" for="qgWaMsg">رسالة جاهزة</label><input type="text" id="qgWaMsg"></div>
+        </div>
+      </div>
+      <div id="qgMailWrap" style="display:none" class="field"><label class="f" for="qgMail">البريد الإلكتروني</label>
+        <input type="email" id="qgMail" placeholder="name@mail.com" class="ltr"></div>
+      <div class="row">
+        <div class="narrow"><label class="f" for="qgFg">لون QR</label><input type="color" id="qgFg" value="#073b3a"></div>
+        <div class="narrow"><label class="f" for="qgBg">لون الخلفية</label><input type="color" id="qgBg" value="#ffffff"></div>
+        <div><label class="f" for="qgSize">الحجم</label>
+          <select id="qgSize"><option value="512">512px</option><option value="1024" selected>1024px</option><option value="2048">2048px</option></select></div>
+      </div>
+      <div class="btns"><button class="btn" id="qgMake" type="button">اصنع QR</button>
+        <button class="btn accent" id="qgDl" type="button" disabled>نزّل PNG</button></div>
+      <div id="qgOut" class="center"></div>
+      <p class="note" id="qgMsg"></p>
+    </section>
+
+    <!-- 10 QR reader -->
+    <section class="panel" id="panel-qrread">
+      <label class="drop" data-drop><b>اختر صورة فيها QR</b><span>ولا شغّل الكاميرا ووجّهها للرمز</span>
+        <input type="file" id="qrFile" accept="image/*"></label>
+      <div class="btns">
+        <button class="btn" id="qrCam" type="button">شغّل الكاميرا</button>
+        <button class="btn ghost" id="qrCamStop" type="button" disabled>أوقف الكاميرا</button>
+      </div>
+      <video class="cam" id="qrVideo" playsinline muted></video>
+      <div class="result" id="qrResult"></div>
+      <div class="btns">
+        <button class="btn ghost" id="qrCopy" type="button" disabled>انسخ النتيجة</button>
+        <a class="btn accent" id="qrOpen" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none">افتح الرابط</a>
+      </div>
+      <p class="note" id="qrMsg"></p>
+    </section>
+
+    <!-- 11 barcode -->
+    <section class="panel" id="panel-barcode">
+      <div class="row">
+        <div><label class="f" for="bcText">النص ولا الرقم</label><input type="text" id="bcText" value="MD-TOOLS-30" class="ltr"></div>
+        <div><label class="f" for="bcFormat">النوع</label>
+          <select id="bcFormat"><option value="CODE128">CODE128 (عام)</option><option value="EAN13">EAN-13 (منتجات، 12 رقم)</option>
+          <option value="CODE39">CODE39</option></select></div>
+      </div>
+      <div class="btns"><button class="btn" id="bcMake" type="button">اصنع الباركود</button>
+        <button class="btn accent" id="bcDl" type="button" disabled>نزّل PNG</button></div>
+      <div id="bcOut" class="center"></div>
+      <p class="note" id="bcMsg"></p>
+    </section>
+
+    <!-- 12 direct download -->
+    <section class="panel" id="panel-directdl">
+      <div class="field"><label class="f" for="ddUrl">رابط الملف المباشر</label>
+        <input type="url" id="ddUrl" placeholder="https://example.com/file.pdf" class="ltr"></div>
+      <div class="btns">
+        <button class="btn accent" id="ddGo" type="button">نزّل الملف</button>
+        <button class="btn ghost" id="ddOpen" type="button">افتح الرابط</button>
+      </div>
+      <p class="note" id="ddMsg"></p>
+      <p class="note">يشتغل مع الروابط المباشرة العامة (PDF، صور، ملفات). يوتيوب وإنستغرام وتيك توك يمنعو التنزيل من المتصفح تقنياً، ما كانش أداة ويب تقدر تضمنه.</p>
+    </section>
+
+    <!-- 13 URL tools -->
+    <section class="panel" id="panel-url">
+      <div class="field"><label class="f" for="urlIn">الرابط ولا النص</label>
+        <textarea id="urlIn" class="ltr" style="min-height:90px" placeholder="https://example.com/?q=سلام"></textarea></div>
+      <div class="btns">
+        <button class="btn" id="urlEnc" type="button">ترميز</button>
+        <button class="btn" id="urlDec" type="button">فك الترميز</button>
+        <button class="btn ghost" id="urlParse" type="button">حلّل الرابط</button>
+        <button class="btn ghost" id="urlCopy" type="button">انسخ</button>
+      </div>
+      <div class="result" id="urlOut"></div>
+    </section>
+
+    <!-- 14 word counter -->
+    <section class="panel" id="panel-counter">
+      <div class="field"><label class="f" for="wcText">الصق النص هنا</label>
+        <textarea id="wcText" placeholder="اكتب ولا الصق أي نص…"></textarea></div>
+      <div class="result" id="wcOut"></div>
+    </section>
+
+    <!-- 15 text transform -->
+    <section class="panel" id="panel-textcase">
+      <div class="field"><label class="f" for="tcText">النص</label>
+        <textarea id="tcText" placeholder="اكتب النص…"></textarea></div>
+      <div class="btns">
+        <button class="btn ghost small" data-tc="upper" type="button">حروف كبيرة</button>
+        <button class="btn ghost small" data-tc="lower" type="button">حروف صغيرة</button>
+        <button class="btn ghost small" data-tc="title" type="button">أول حرف كبير</button>
+        <button class="btn ghost small" data-tc="reverse" type="button">عكس النص</button>
+        <button class="btn ghost small" data-tc="spaces" type="button">تنظيف المسافات</button>
+        <button class="btn ghost small" data-tc="sort" type="button">ترتيب الأسطر</button>
+        <button class="btn ghost small" data-tc="dedupe" type="button">حذف الأسطر المكررة</button>
+        <button class="btn ghost small" data-tc="empty" type="button">حذف الأسطر الفارغة</button>
+      </div>
+      <div class="btns">
+        <button class="btn" id="tcCopy" type="button">انسخ النتيجة</button>
+        <button class="btn accent" id="tcDl" type="button">نزّل TXT</button>
+      </div>
+    </section>
+
+    <!-- 16 base64 -->
+    <section class="panel" id="panel-base64">
+      <div class="field"><label class="f" for="b64Text">النص</label>
+        <textarea id="b64Text" placeholder="اكتب نص للترميز، ولا الصق Base64 للفك…"></textarea></div>
+      <div class="btns">
+        <button class="btn" id="b64Enc" type="button">رمّز Base64</button>
+        <button class="btn" id="b64Dec" type="button">فك Base64</button>
+        <button class="btn ghost" id="b64Copy" type="button">انسخ</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <label class="drop" data-drop><b>حوّل ملف إلى Base64</b><span>اختر ملف ونعطيك نصه</span>
+        <input type="file" id="b64File"></label>
+      <p class="note" id="b64Msg"></p>
+    </section>
+
+    <!-- 17 JSON -->
+    <section class="panel" id="panel-json">
+      <div class="field"><label class="f" for="jsText">JSON</label>
+        <textarea id="jsText" class="ltr mono" placeholder='{"name":"MD","tools":30}'></textarea></div>
+      <div class="btns">
+        <button class="btn" id="jsFormat" type="button">نسّق</button>
+        <button class="btn ghost" id="jsMinify" type="button">ضغط</button>
+        <button class="btn ghost" id="jsCopy" type="button">انسخ</button>
+      </div>
+      <p class="note" id="jsMsg"></p>
+    </section>
+
+    <!-- 18 text to speech -->
+    <section class="panel" id="panel-tts">
+      <div class="field"><label class="f" for="ttsText">النص اللي يقراه الصوت</label>
+        <textarea id="ttsText" placeholder="اكتب النص هنا…">مرحباً بك في تطبيق MD Tools، ثلاثون أداة في مكان واحد.</textarea></div>
+      <div class="row">
+        <div><label class="f" for="ttsLang">اللغة</label>
+          <select id="ttsLang"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div>
+        <div><label class="f" for="ttsRate">السرعة: <span id="ttsRateVal">1×</span></label>
+          <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1"></div>
+        <div><label class="f" for="ttsPitch">النبرة: <span id="ttsPitchVal">1</span></label>
+          <input type="range" id="ttsPitch" min="0.5" max="1.8" step="0.1" value="1"></div>
+      </div>
+      <div class="btns">
+        <button class="btn accent" id="ttsSpeak" type="button">اقرأ بصوت</button>
+        <button class="btn ghost" id="ttsPause" type="button">إيقاف مؤقت</button>
+        <button class="btn ghost" id="ttsStop" type="button">أوقف</button>
+      </div>
+      <p class="note">الصوت يجي من جهازك، الجودة تختلف من هاتف لآخر.</p>
+    </section>
+
+    <!-- 19 quote image -->
+    <section class="panel" id="panel-quote">
+      <div class="field"><label class="f" for="qtText">نص المنشور</label>
+        <textarea id="qtText" style="min-height:90px">الصبر مفتاح الفرج، والعمل هو الطريق</textarea></div>
+      <div class="row">
+        <div><label class="f" for="qtAuthor">الاسم / الحساب (اختياري)</label><input type="text" id="qtAuthor" placeholder="@حسابك"></div>
+        <div><label class="f" for="qtSize">حجم الخط: <span id="qtSizeVal">72</span></label>
+          <input type="range" id="qtSize" min="40" max="120" value="72"></div>
+      </div>
+      <label class="f">الخلفية</label>
+      <div class="presets" id="qtPresets"></div>
+      <div class="btns"><button class="btn accent" id="qtDl" type="button">نزّل الصورة 1080×1080</button></div>
+      <canvas id="qtCanvas" class="preview" width="1080" height="1080" style="width:min(420px,100%)"></canvas>
+    </section>
+
+    <!-- 20 percent -->
+    <section class="panel" id="panel-percent">
+      <h4 style="margin:0 0 12px">نسبة من مبلغ</h4>
+      <div class="row">
+        <div><label class="f" for="pcAmount">المبلغ</label><input type="number" id="pcAmount" value="10000"></div>
+        <div><label class="f" for="pcRate">النسبة %</label><input type="number" id="pcRate" value="20"></div>
+      </div>
+      <div class="result" id="pcOut"></div>
+      <h4 style="margin:22px 0 12px">كم بالمئة؟</h4>
+      <div class="row">
+        <div><label class="f" for="pcPart">الجزء</label><input type="number" id="pcPart" value="250"></div>
+        <div><label class="f" for="pcWhole">من الكل</label><input type="number" id="pcWhole" value="1000"></div>
+      </div>
+      <div class="result" id="pcOut2"></div>
+    </section>
+
+    <!-- 21 units -->
+    <section class="panel" id="panel-units">
+      <div class="field"><label class="f" for="unCat">النوع</label>
+        <select id="unCat"><option value="length">طول</option><option value="weight">وزن</option>
+        <option value="temp">حرارة</option><option value="data">بيانات</option><option value="time">وقت</option></select></div>
+      <div class="row">
+        <div><label class="f" for="unVal">القيمة</label><input type="number" id="unVal" value="1"></div>
+        <div><label class="f" for="unFrom">من</label><select id="unFrom"></select></div>
+        <div><label class="f" for="unTo">إلى</label><select id="unTo"></select></div>
+      </div>
+      <div class="btns"><button class="btn ghost" id="unSwap" type="button">اعكس الاتجاه</button></div>
+      <div class="result" id="unOut"></div>
+    </section>
+
+    <!-- 22 age / dates -->
+    <section class="panel" id="panel-age">
+      <div class="field"><label class="f" for="ageBirth">تاريخ الميلاد</label><input type="date" id="ageBirth"></div>
+      <div class="result" id="ageOut"></div>
+      <h4 style="margin:22px 0 12px">الفرق بين تاريخين</h4>
+      <div class="row">
+        <div><label class="f" for="ageFrom">من</label><input type="date" id="ageFrom"></div>
+        <div><label class="f" for="ageTo">إلى</label><input type="date" id="ageTo"></div>
+      </div>
+      <div class="result" id="ageOut2"></div>
+    </section>
+
+    <!-- 23 BMI -->
+    <section class="panel" id="panel-bmi">
+      <div class="row">
+        <div><label class="f" for="bmiW">الوزن (كغ)</label><input type="number" id="bmiW" value="70" min="1"></div>
+        <div><label class="f" for="bmiH">الطول (سم)</label><input type="number" id="bmiH" value="175" min="50"></div>
+      </div>
+      <div class="result" id="bmiOut"></div>
+      <div class="meter"><i id="bmiMeter"></i></div>
+      <p class="note">مؤشر تقريبي للبالغين، ما يعوّضش رأي الطبيب.</p>
+    </section>
+
+    <!-- 24 loan / profit -->
+    <section class="panel" id="panel-loan">
+      <h4 style="margin:0 0 12px">حاسبة أقساط</h4>
+      <div class="row">
+        <div><label class="f" for="lnAmount">المبلغ</label><input type="number" id="lnAmount" value="100000"></div>
+        <div><label class="f" for="lnMonths">عدد الأشهر</label><input type="number" id="lnMonths" value="12" min="1"></div>
+        <div><label class="f" for="lnRate">الفائدة السنوية %</label><input type="number" id="lnRate" value="0" min="0"></div>
+      </div>
+      <div class="result" id="lnOut"></div>
+      <h4 style="margin:22px 0 12px">حاسبة ربح البيع</h4>
+      <div class="row">
+        <div><label class="f" for="lnCost">سعر الشراء</label><input type="number" id="lnCost" value="800"></div>
+        <div><label class="f" for="lnSell">سعر البيع</label><input type="number" id="lnSell" value="1000"></div>
+        <div><label class="f" for="lnQty">الكمية</label><input type="number" id="lnQty" value="1" min="1"></div>
+      </div>
+      <div class="result" id="lnOut2"></div>
+    </section>
+
+    <!-- 25 numbers -->
+    <section class="panel" id="panel-numbers">
+      <div class="field"><label class="f" for="nmIn">الرقم</label>
+        <input type="text" id="nmIn" value="2026" class="ltr" inputmode="numeric"></div>
+      <div class="result" id="nmOut"></div>
+      <div class="btns"><button class="btn ghost" id="nmCopyAr" type="button">انسخ بالأرقام العربية ٠١٢٣</button></div>
+    </section>
+
+    <!-- 26 password -->
+    <section class="panel" id="panel-password">
+      <div class="field"><label class="f" for="pwLen">الطول: <span id="pwLenVal">16</span> حرف</label>
+        <input type="range" id="pwLen" min="6" max="40" value="16"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="pwUpper" checked> حروف كبيرة ABC</label>
+        <label><input type="checkbox" id="pwLower" checked> حروف صغيرة abc</label>
+        <label><input type="checkbox" id="pwDigits" checked> أرقام 123</label>
+        <label><input type="checkbox" id="pwSymbols" checked> رموز !@#</label>
+      </div>
+      <div class="btns"><button class="btn" id="pwMake" type="button">ولّد كلمات سر</button></div>
+      <div class="result" id="pwOut"></div>
+      <p class="note">تتولّد على جهازك بعشوائية آمنة، ما تتبعث لحتى بلاصة.</p>
+    </section>
+
+    <!-- 27 uuid / random -->
+    <section class="panel" id="panel-uuid">
+      <div class="btns" style="margin-top:0">
+        <button class="btn" id="uuMake" type="button">ولّد 5 UUID</button>
+        <button class="btn ghost" id="uuCopy" type="button" disabled>انسخ الأول</button>
+      </div>
+      <div class="result" id="uuOut"></div>
+      <h4 style="margin:22px 0 12px">رقم عشوائي بين</h4>
+      <div class="row">
+        <div><label class="f" for="uuMin">من</label><input type="number" id="uuMin" value="1"></div>
+        <div><label class="f" for="uuMax">إلى</label><input type="number" id="uuMax" value="100"></div>
+      </div>
+      <div class="btns"><button class="btn accent" id="uuRoll" type="button">اسحب رقم</button>
+        <button class="btn ghost" id="uuCoin" type="button">رمي عملة</button>
+        <button class="btn ghost" id="uuDice" type="button">رمي نرد</button></div>
+      <div class="big" id="uuBig" style="margin-top:16px">؟</div>
+    </section>
+
+    <!-- 28 timer -->
+    <section class="panel" id="panel-timer">
+      <h4 style="margin:0 0 12px">ساعة إيقاف</h4>
+      <div class="big" id="swDisplay">00:00.0</div>
+      <div class="btns" style="justify-content:center">
+        <button class="btn accent" id="swStart" type="button">ابدأ</button>
+        <button class="btn ghost" id="swLap" type="button">لفة</button>
+        <button class="btn ghost" id="swReset" type="button">صفّر</button>
+      </div>
+      <ul class="filelist" id="swLaps"></ul>
+      <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+      <h4 style="margin:0 0 12px">عدّاد تنازلي / بومودورو</h4>
+      <div class="row">
+        <div><label class="f" for="cdMin">الدقائق</label><input type="number" id="cdMin" value="25" min="1" max="600"></div>
+        <div><label class="f">جاهز</label>
+          <div class="btns" style="margin-top:0">
+            <button class="btn ghost small" data-cd="5" type="button">5د</button>
+            <button class="btn ghost small" data-cd="10" type="button">10د</button>
+            <button class="btn ghost small" data-cd="25" type="button">25د تركيز</button>
+            <button class="btn ghost small" data-cd="5" type="button">5د راحة</button>
+          </div></div>
+      </div>
+      <div class="big" id="cdDisplay" style="margin-top:14px">25:00</div>
+      <div class="meter"><i id="cdMeter" style="background:var(--teal2)"></i></div>
+      <div class="btns" style="justify-content:center">
+        <button class="btn accent" id="cdStart" type="button">ابدأ العدّاد</button>
+        <button class="btn ghost" id="cdReset" type="button">صفّر</button>
+      </div>
+    </section>
+
+    <!-- 29 draw -->
+    <section class="panel" id="panel-draw">
+      <div class="row" style="align-items:end">
+        <div class="narrow"><label class="f" for="drColor">لون القلم</label><input type="color" id="drColor" value="#073b3a"></div>
+        <div><label class="f" for="drSize">سمك القلم: <span id="drSizeVal">4</span></label>
+          <input type="range" id="drSize" min="1" max="30" value="4"></div>
+      </div>
+      <canvas id="drawCanvas" width="1000" height="560"></canvas>
+      <div class="btns">
+        <button class="btn ghost" id="drEraser" type="button">الممحاة</button>
+        <button class="btn ghost" id="drClear" type="button">امسح الكل</button>
+        <button class="btn accent" id="drDl" type="button">نزّل الرسمة PNG</button>
+      </div>
+      <p class="note">ارسم بإصبعك ولا بالفأرة — مليحة للتوقيع والشروحات السريعة.</p>
+    </section>
+
+    <!-- 30 notes -->
+    <section class="panel" id="panel-notes">
+      <div class="field"><label class="f" for="ntTitle">عنوان الملاحظة</label>
+        <input type="text" id="ntTitle" placeholder="ملاحظتي"></div>
+      <div class="field"><label class="f" for="ntText">النص</label>
+        <textarea id="ntText" style="min-height:220px" placeholder="اكتب هنا…"></textarea></div>
+      <p class="note" id="ntCount">0 كلمة</p>
+      <div class="btns">
+        <button class="btn accent" id="ntDl" type="button">نزّلها TXT</button>
+        <button class="btn ghost" id="ntCopy" type="button">انسخ</button>
+        <button class="btn ghost" id="ntClear" type="button">امسح</button>
+      </div>
+      <p class="note">الملاحظة تعيش غير في هاذي الصفحة — نزّلها قبل ما تسكّر باش ما تروحش.</p>
+    </section>
+
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+
+<script>
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmtBytes(n){if(!isFinite(n))return"—";var u=["بايت","KB","MB","GB"],i=0;while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):Math.round(n))+" "+u[i]}
+function fmtNum(n){return Number(n).toLocaleString("en-US",{maximumFractionDigits:2})}
+var toastTimer;
+function toast(msg){$("#toastText").textContent=msg;$("#toast").classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){$("#toast").classList.remove("show")},2400)}
+function copyText(t,msg){
+  function done(){toast(msg||"تنسخ ✓")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("ما قدرتش ننسخ، انسخ يدوياً")}
+    document.body.removeChild(ta)}
+}
+function downloadBlob(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
+function downloadText(text,name){downloadBlob(new Blob([text],{type:"text/plain;charset=utf-8"}),name)}
+function loadImage(file){return new Promise(function(res,rej){var img=new Image();
+  img.onload=function(){res(img)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function canvasBlob(canvas,type,q){return new Promise(function(res){canvas.toBlob(res,type,q)})}
+
+/* drag & drop highlight */
+$$("[data-drop]").forEach(function(d){
+  ["dragover","dragenter"].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.remove("over")})});
+  d.addEventListener("drop",function(e){var inp=d.querySelector("input[type=file]");
+    if(inp&&e.dataTransfer.files.length){try{inp.files=e.dataTransfer.files}catch(err){}
+      inp.dispatchEvent(new Event("change",{bubbles:true}))}});
+});
+
+/* ================= icons ================= */
+var ICONS={
+ file:'<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 4-4 4 4"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ shrink:'<path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/>',
+ palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M12 21c4 0 3-4 6-4"/>',
+ archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
+ fingerprint:'<path d="M12 11a3 3 0 0 1 3 3c0 2-.5 4-1 6M9 14c0 3-.5 5-1.5 7M6.5 9.5A8 8 0 0 1 19 13c0 3-.4 5.5-1 8M5 13c0 4-.6 6-1.5 8M12 4a8 8 0 0 1 8 8"/>',
+ qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/>',
+ scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+ barcode:'<path d="M4 5v14M8 5v14M11 5v14M15 5v14M18 5v14M21 5v14"/>',
+ download:'<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/>',
+ link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/>',
+ type:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+ text:'<path d="M4 6h16M4 11h16M4 16h9"/>',
+ code:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+ braces:'<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>',
+ volume:'<path d="M4 10v4h4l6 5V5l-6 5H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
+ quote:'<path d="M5 17c-1 0-2-1-2-3V8c0-2 1-3 3-3h3v6H6c0 2 1 3 3 3v3H5zM15 17c-1 0-2-1-2-3V8c0-2 1-3 3-3h3v6h-3c0 2 1 3 3 3v3h-4z"/>',
+ percent:'<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+ ruler:'<rect x="2" y="9" width="20" height="7" rx="1"/><path d="M6 9v3M10 9v3M14 9v3M18 9v3"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ activity:'<path d="M3 12h4l3 8 4-16 3 8h4"/>',
+ wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h.01"/>',
+ hash:'<path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
+ shuffle:'<path d="M4 6h4l10 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3M13.5 9 18 6h4m0 0-3-3m3 3-3 3"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+ pen:'<path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5z"/>',
+ note:'<path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h6M9 17h6"/>'
+};
+function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.file)+"</svg>"}
+
+var CATS={
+ files:{name:"ملفات وصور",color:"#0e7c6b",bg:"rgba(14,124,107,.13)"},
+ qr:{name:"QR وروابط",color:"#b7791f",bg:"rgba(255,183,3,.18)"},
+ text:{name:"نصوص",color:"#5b5bd6",bg:"rgba(91,91,214,.13)"},
+ calc:{name:"حسابات",color:"#c2410c",bg:"rgba(194,65,12,.12)"},
+ daily:{name:"يومي وإبداع",color:"#be185d",bg:"rgba(190,24,93,.12)"}
+};
+var TOOLS=[
+ {id:"pdf",cat:"files",icon:"file",name:"قارئ PDF",desc:"افتح واقرأ أي ملف PDF، تنقّل بين الصفحات وكبّر",kw:"pdf قراءة ملف"},
+ {id:"img2pdf",cat:"files",icon:"image",name:"صور إلى PDF",desc:"حوّل صورك لملف PDF واحد، كل صورة صفحة",kw:"pdf صور تحويل"},
+ {id:"longshot",cat:"files",icon:"layers",name:"دمج صور طويلة",desc:"لصق لقطات الشاشة في صورة طويلة واحدة",kw:"long screenshot لقطة طويلة دمج"},
+ {id:"compress",cat:"files",icon:"shrink",name:"ضغط صورة",desc:"صغّر حجم الصورة مع التحكم في الجودة",kw:"ضغط تصغير حجم"},
+ {id:"convert",cat:"files",icon:"refresh",name:"تحويل صورة",desc:"بدّل الصيغة والحجم، دوّر واقلب الصورة",kw:"png jpg webp حجم تدوير"},
+ {id:"palette",cat:"files",icon:"palette",name:"ألوان الصورة",desc:"استخرج ألوان أي صورة وحوّل بين صيغ الألوان",kw:"لون hex rgb palette"},
+ {id:"zip",cat:"files",icon:"archive",name:"ضغط ملفات ZIP",desc:"اجمع ملفاتك في أرشيف ZIP واحد",kw:"zip ارشيف ضغط"},
+ {id:"fileinfo",cat:"files",icon:"fingerprint",name:"معلومات ملف",desc:"حجم الملف ونوعه وبصمته SHA-256",kw:"hash sha بصمة معلومات"},
+ {id:"qrgen",cat:"qr",icon:"qr",name:"مولّد QR",desc:"QR لرابط، واي فاي، واتساب ولا بريد",kw:"qr code رمز واي فاي واتساب"},
+ {id:"qrread",cat:"qr",icon:"scan",name:"قارئ QR",desc:"اقرأ QR من صورة ولا بالكاميرا مباشرة",kw:"qr scan كاميرا مسح"},
+ {id:"barcode",cat:"qr",icon:"barcode",name:"مولّد باركود",desc:"باركود CODE128 وEAN-13 للمنتجات",kw:"barcode باركود منتج"},
+ {id:"directdl",cat:"qr",icon:"download",name:"تحميل من رابط",desc:"نزّل ملف من رابط مباشر عام",kw:"download تحميل رابط مباشر"},
+ {id:"url",cat:"qr",icon:"link",name:"أدوات روابط",desc:"ترميز وفك وتحليل أي رابط",kw:"url encode رابط ترميز"},
+ {id:"counter",cat:"text",icon:"type",name:"عدّاد كلمات",desc:"كلمات وحروف وأسطر ووقت القراءة",kw:"عد كلمات حروف"},
+ {id:"textcase",cat:"text",icon:"text",name:"تحويل النص",desc:"حروف كبيرة، ترتيب أسطر، حذف المكرر",kw:"نص تنظيف ترتيب"},
+ {id:"base64",cat:"text",icon:"code",name:"Base64",desc:"ترميز وفك النصوص والملفات",kw:"base64 ترميز"},
+ {id:"json",cat:"text",icon:"braces",name:"منسّق JSON",desc:"تنسيق وضغط والتحقق من JSON",kw:"json تنسيق برمجة"},
+ {id:"tts",cat:"text",icon:"volume",name:"قراءة بصوت",desc:"النص يتحوّل لكلام مسموع بالعربية",kw:"صوت قراءة نطق tts"},
+ {id:"quote",cat:"text",icon:"quote",name:"صانع صورة نص",desc:"منشور مربع جاهز للنشر بخلفيات ملونة",kw:"منشور صورة نص اقتباس انستغرام"},
+ {id:"percent",cat:"calc",icon:"percent",name:"نسبة وخصم",desc:"احسب النسب والخصومات بسرعة",kw:"نسبة خصم بالمئة"},
+ {id:"units",cat:"calc",icon:"ruler",name:"محوّل وحدات",desc:"طول، وزن، حرارة، بيانات ووقت",kw:"وحدات تحويل متر كيلو"},
+ {id:"age",cat:"calc",icon:"calendar",name:"حاسبة العمر",desc:"عمرك بالضبط والفرق بين تاريخين",kw:"عمر تاريخ ميلاد"},
+ {id:"bmi",cat:"calc",icon:"activity",name:"مؤشر كتلة الجسم",desc:"BMI من الوزن والطول مع التصنيف",kw:"bmi وزن صحة"},
+ {id:"loan",cat:"calc",icon:"wallet",name:"أقساط وربح",desc:"قسط شهري وربح البيع والهامش",kw:"قسط قرض ربح بيع تجارة"},
+ {id:"numbers",cat:"calc",icon:"hash",name:"محوّل أرقام",desc:"عربي ٠١٢٣، روماني، ثنائي وبالحروف",kw:"ارقام روماني عربي تحويل"},
+ {id:"password",cat:"daily",icon:"lock",name:"كلمات سر قوية",desc:"ولّد كلمات سر آمنة بعشوائية حقيقية",kw:"كلمة سر حماية password"},
+ {id:"uuid",cat:"daily",icon:"shuffle",name:"عشوائي وUUID",desc:"UUID، سحب رقم، عملة ونرد",kw:"uuid عشوائي قرعة"},
+ {id:"timer",cat:"daily",icon:"timer",name:"مؤقّت وبومودورو",desc:"ساعة إيقاف وعدّاد تركيز مع تنبيه",kw:"مؤقت ساعة بومودورو تركيز"},
+ {id:"draw",cat:"daily",icon:"pen",name:"لوحة رسم",desc:"ارسم ووقّع بإصبعك ونزّل الرسمة",kw:"رسم توقيع لوحة"},
+ {id:"notes",cat:"daily",icon:"note",name:"ملاحظات سريعة",desc:"اكتب ملاحظة ونزّلها ملف نصي",kw:"ملاحظة كتابة مذكرة"}
+];
+
+/* ================= home ================= */
+var activeCat="all";
+function renderChips(){
+  var html='<button class="chip'+(activeCat==="all"?" active":"")+'" data-cat="all" type="button">الكل ('+TOOLS.length+')</button>';
+  Object.keys(CATS).forEach(function(k){
+    var n=TOOLS.filter(function(t){return t.cat===k}).length;
+    html+='<button class="chip'+(activeCat===k?" active":"")+'" data-cat="'+k+'" type="button">'+CATS[k].name+" ("+n+")</button>";
+  });
+  $("#chips").innerHTML=html;
+  $$("#chips .chip").forEach(function(ch){ch.addEventListener("click",function(){activeCat=ch.dataset.cat;renderChips();renderGrid()})});
+}
+function renderGrid(){
+  var q=$("#search").value.trim().toLowerCase();
+  var list=TOOLS.filter(function(t){
+    if(activeCat!=="all"&&t.cat!==activeCat)return false;
+    if(!q)return true;
+    return (t.name+" "+t.desc+" "+t.kw+" "+CATS[t.cat].name).toLowerCase().indexOf(q)>-1;
+  });
+  $("#countLine").textContent=list.length?("يظهر "+list.length+" من "+TOOLS.length+" أداة"):"";
+  $("#grid").innerHTML=list.length?list.map(function(t){
+    var c=CATS[t.cat];
+    return '<button class="card" data-tool="'+t.id+'" type="button">'+
+      '<span class="tile" style="background:'+c.bg+';color:'+c.color+'">'+icon(t.icon)+"</span>"+
+      "<h3>"+esc(t.name)+"</h3><p>"+esc(t.desc)+'</p><span class="go">افتح الأداة ←</span></button>';
+  }).join(""):'<div class="empty">ما لقينا حتى أداة بهذا الاسم.<br>جرّب كلمة أخرى، مثال: QR ولا PDF ولا ضغط.</div>';
+  $$("#grid .card").forEach(function(card){card.addEventListener("click",function(){openTool(card.dataset.tool)})});
+}
+$("#search").addEventListener("input",renderGrid);
+
+var BENEFITS={
+ pdf:"<b>تستفيد بيها:</b> اقرأ أي وثيقة ولا ملف يوصلك بلا ما تنزّل قارئ PDF آخر وبلا ما ترفع الملف لأي موقع.",
+ img2pdf:"<b>تستفيد بيها:</b> صوّر أوراق ولا صور منشورات واجمعهم في PDF واحد تبعثو في واتساب ولا إيميل بشكل منظم.",
+ longshot:"<b>تستفيد بيها:</b> محادثة طويلة ولا نتائج في بزاف لقطات؟ لصقهم في صورة واحدة بدل ما تبعث 6 صور متقطعة.",
+ compress:"<b>تستفيد بيها:</b> قبل ما ترفع صورة مصغّرة ولا تبعث صورة، صغّر حجمها باش تتحمّل بسرعة وما تاكلش الإنترنت.",
+ convert:"<b>تستفيد بيها:</b> موقع يطلب PNG وأنت عندك JPG؟ ولا صورة مقلوبة؟ بدّلها هنا في ثواني بلا تطبيق.",
+ palette:"<b>تستفيد بيها:</b> شفت ألوان تعجبك في صورة/تصميم؟ التقطها وانسخ الكود واستعملو في تصميمك بنفس الهوية.",
+ zip:"<b>تستفيد بيها:</b> بزاف ملفات تبعثهم مرة واحدة؟ اجمعهم في ZIP واحد، أسهل في الإرسال والتنظيم.",
+ fileinfo:"<b>تستفيد بيها:</b> قبل ما تبعث ولا تستقبل ملف، اعرف حجمو ونوعو وبصمتو — إذا تبدّلت البصمة، الملف تبدّل.",
+ qrgen:"<b>تستفيد بيها:</b> حوّل رابط الإحالة، استمارة التسجيل، واي فاي ولا واتساب لرمز QR يتحط في منشور ولا ورقة.",
+ qrread:"<b>تستفيد بيها:</b> امسح أي QR وشوف الرابط قبل ما تفتحو — حماية من الروابط المشبوهة، وزيد سرعة.",
+ barcode:"<b>تستفيد بيها:</b> إذا بعت منتج ولا نظمت مخزون، اصنع باركود خاص بيك يتلصق على المنتج.",
+ directdl:"<b>تستفيد بيها:</b> عندك رابط ملف مباشر (PDF/صورة)؟ نزّلو هنا. روابط يوتيوب وإنستغرام المنصات تمنعها من المتصفح.",
+ url:"<b>تستفيد بيها:</b> رابط فيه باراميترات مشبوهة ولا نص عربي مشوّه؟ حلّلو ولا فك ترميزو قبل ما تستعملو.",
+ counter:"<b>تستفيد بيها:</b> قبل نشر سيناريو ولا منشور، اعرف عدد الكلمات ووقت القراءة باش ما يكونش طويل بزاف.",
+ textcase:"<b>تستفيد بيها:</b> قائمة أسماء مخلطة وفيها مكرر وفراغات؟ نظّفها ورتّبها هنا قبل ما تحطها في جدول.",
+ base64:"<b>تستفيد بيها:</b> أداة للمبرمجين والفضوليين: رمّز/فك نصوص وملفات صغيرة كيما تطلبها بعض الأدوات.",
+ json:"<b>تستفيد بيها:</b> إذا وصلك JSON من أداة AI ولا API، نسّقو وتأكد بلي صحيح قبل ما تستعملو في كود.",
+ tts:"<b>تستفيد بيها:</b> اسمع السيناريو ولا النص بصوت قبل التسجيل/النشر، تلقط الغلطات بالأذن أسرع من العين.",
+ quote:"<b>تستفيد بيها:</b> منشور مربع جاهز للفيسبوك وإنستغرام في دقيقة، بلا Canva وبلا تسجيل.",
+ percent:"<b>تستفيد بيها:</b> خصم، نسبة ربح، ولا كم بالمئة وصلت من هدفك؟ احسبها صح بلا تخمين.",
+ units:"<b>تستفيد بيها:</b> تحويل سريع كي تقرا مواصفات أجنبية: بوصة، رطل، GB… بلا ما تبحث كل مرة.",
+ age:"<b>تستفيد بيها:</b> عمر شخص بالضبط لاستمارة ولا شرط سن (15–35 مثلاً)، والفرق بين تاريخين بلا حساب يدوي.",
+ bmi:"<b>تستفيد بيها:</b> مؤشر تقريبي لصحتك من الوزن والطول — معلومة أولية، ماشي تشخيص طبي.",
+ loan:"<b>تستفيد بيها:</b> قبل ما تشري بالتقسيط ولا تبيع، اعرف القسط الحقيقي ونسبة الربح باش ما تخسرش.",
+ numbers:"<b>تستفيد بيها:</b> رقم بالحروف للوثائق، ولا بالأرقام العربية ٠١٢٣، ولا روماني — بلا ما تغلط في الكتابة.",
+ password:"<b>تستفيد بيها:</b> كلمة سر قوية ومختلفة لكل حساب. هاذي وحدها تحميك من أغلب الاختراقات السهلة.",
+ uuid:"<b>تستفيد بيها:</b> قرعة/سحب رقم بعدالة قدام الناس، ولا معرفات فريدة إذا خدمت في البرمجة.",
+ timer:"<b>تستفيد بيها:</b> ركّز 25 دقيقة بلا هاتف، ارتاح 5. طريقة مجرّبة باش تكمّل خدمتك بلا تشتيت.",
+ draw:"<b>تستفيد بيها:</b> توقيع سريع ولا شرح برسم على صورة/فكرة، ونزّلها PNG تبعثها مباشرة.",
+ notes:"<b>تستفيد بيها:</b> اكتب فكرة ولا قائمة بسرعة ونزّلها TXT. تنبيه: ما تتخزّنش — نزّل قبل ما تسكّر الصفحة."
+};
+var currentTool=null;
+function openTool(id){
+  var t=TOOLS.filter(function(x){return x.id===id})[0];if(!t)return;
+  currentTool=id;
+  var c=CATS[t.cat];
+  var tile=$("#toolTile");tile.style.background=c.bg;tile.style.color=c.color;tile.innerHTML=icon(t.icon);
+  $("#toolTitle").textContent=t.name;$("#toolDesc").textContent=t.desc;
+  $("#toolBenefit").innerHTML=BENEFITS[id]||"";
+  $$(".panel").forEach(function(p){p.classList.toggle("open",p.id==="panel-"+id)});
+  $("#home").classList.add("hide");$("#toolview").classList.add("open");
+  window.scrollTo(0,0);
+  if(id==="quote")drawQuote();
+  if(id==="draw")initDraw();
+}
+$("#backBtn").addEventListener("click",function(){
+  $("#toolview").classList.remove("open");$("#home").classList.remove("hide");
+  stopCam();window.scrollTo(0,0);
+});
+$$("[data-open-tool]").forEach(function(b){b.addEventListener("click",function(){openTool(b.dataset.openTool)})});
+renderChips();renderGrid();
+</script>
+
+<script>
+/* ================= 1 PDF reader ================= */
+var pdfDoc=null,pdfPage=1,pdfScale=1,pdfName="";
+$("#pdfFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;pdfName=f.name;
+  var area=$("#pdfArea");area.innerHTML="";$("#pdfBar").style.display="none";
+  $("#pdfMsg").textContent="جاري فتح "+f.name+" ("+fmtBytes(f.size)+")…";
+  if(window.pdfjsLib){
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    f.arrayBuffer().then(function(buf){return pdfjsLib.getDocument({data:buf}).promise}).then(function(doc){
+      pdfDoc=doc;pdfPage=1;pdfScale=1;
+      area.innerHTML='<canvas id="pdfCanvas" class="preview" style="width:100%"></canvas>';
+      $("#pdfBar").style.display="flex";renderPdfPage();
+    }).catch(function(){pdfFallback(f)});
+  }else pdfFallback(f);
+});
+function pdfFallback(f){
+  $("#pdfArea").innerHTML='<iframe class="pdfFrame" title="PDF" src="'+URL.createObjectURL(f)+'"></iframe>';
+  $("#pdfMsg").textContent="فتحنا الملف بقارئ المتصفح.";
+}
+function renderPdfPage(){
+  if(!pdfDoc)return;
+  pdfDoc.getPage(pdfPage).then(function(page){
+    var base=page.getViewport({scale:1});
+    var w=Math.min($("#pdfArea").clientWidth||700,900);
+    var scale=(w/base.width)*pdfScale*2;
+    var vp=page.getViewport({scale:scale});
+    var canvas=$("#pdfCanvas");canvas.width=vp.width;canvas.height=vp.height;
+    canvas.style.width=Math.min(w*pdfScale,1400)+"px";
+    page.render({canvasContext:canvas.getContext("2d"),viewport:vp});
+    $("#pdfPageInfo").textContent="صفحة "+pdfPage+" من "+pdfDoc.numPages;
+    $("#pdfMsg").textContent=pdfName+" — "+pdfDoc.numPages+" صفحة";
+    $("#pdfPrev").disabled=pdfPage<=1;$("#pdfNext").disabled=pdfPage>=pdfDoc.numPages;
+  });
+}
+$("#pdfPrev").addEventListener("click",function(){if(pdfPage>1){pdfPage--;renderPdfPage()}});
+$("#pdfNext").addEventListener("click",function(){if(pdfDoc&&pdfPage<pdfDoc.numPages){pdfPage++;renderPdfPage()}});
+$("#pdfZoomIn").addEventListener("click",function(){pdfScale=Math.min(3,pdfScale+0.25);renderPdfPage()});
+$("#pdfZoomOut").addEventListener("click",function(){pdfScale=Math.max(0.5,pdfScale-0.25);renderPdfPage()});
+
+/* ================= 2 images to PDF ================= */
+var i2pList=[];
+$("#i2pFiles").addEventListener("change",function(){
+  i2pList=Array.prototype.slice.call(this.files);
+  $("#i2pThumbs").innerHTML=i2pList.map(function(f,i){
+    return '<figure><img alt="" src="'+URL.createObjectURL(f)+'"><figcaption>'+(i+1)+". "+esc(f.name)+"</figcaption></figure>"}).join("");
+  $("#i2pMsg").textContent=i2pList.length?("اخترت "+i2pList.length+" صورة"):"";
+});
+$("#i2pMake").addEventListener("click",function(){
+  if(!i2pList.length){toast("اختر الصور أولاً");return}
+  if(!window.jspdf){$("#i2pMsg").textContent="مكتبة PDF ما تحمّلتش، تحقق من الإنترنت وعاود.";return}
+  $("#i2pMsg").textContent="جاري صنع PDF…";
+  var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  var chain=Promise.resolve();
+  i2pList.forEach(function(f,i){
+    chain=chain.then(function(){return loadImage(f)}).then(function(img){
+      var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+      var ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);
+      var data=c.toDataURL("image/jpeg",0.92);
+      if(i>0)doc.addPage();
+      var pw=210,ph=297,margin=10,ratio=Math.min((pw-margin*2)/img.naturalWidth,(ph-margin*2)/img.naturalHeight);
+      var w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
+      doc.addImage(data,"JPEG",(pw-w)/2,(ph-h)/2,w,h);
+    });
+  });
+  chain.then(function(){
+    var name=($("#i2pName").value.trim()||"MD-images")+".pdf";
+    downloadBlob(doc.output("blob"),name);
+    $("#i2pMsg").textContent="تم ✓ نزّلنا "+name+" فيه "+i2pList.length+" صفحة.";
+    toast("PDF جاهز ✓");
+  }).catch(function(){$("#i2pMsg").textContent="صرا مشكل مع صورة من الصور، جرّب أخرى."});
+});
+
+/* ================= 3 long screenshot ================= */
+var lsList=[],lsBlob=null;
+$("#lsFiles").addEventListener("change",function(){
+  lsList=Array.prototype.slice.call(this.files);lsBlob=null;$("#lsDl").disabled=true;$("#lsOut").innerHTML="";
+  $("#lsThumbs").innerHTML=lsList.map(function(f,i){
+    return '<figure><img alt="" src="'+URL.createObjectURL(f)+'"><figcaption>'+(i+1)+"</figcaption></figure>"}).join("");
+  $("#lsMsg").textContent=lsList.length?("اخترت "+lsList.length+" صورة — الترتيب مهم"):"";
+});
+$("#lsMake").addEventListener("click",function(){
+  if(lsList.length<2){toast("اختر صورتين على الأقل");return}
+  $("#lsMsg").textContent="جاري الدمج…";
+  Promise.all(lsList.map(loadImage)).then(function(imgs){
+    var W=Math.min(1600,Math.max.apply(null,imgs.map(function(i){return i.naturalWidth})));
+    var heights=imgs.map(function(i){return Math.round(i.naturalHeight*W/i.naturalWidth)});
+    var H=heights.reduce(function(a,b){return a+b},0);
+    if(H>30000){$("#lsMsg").textContent="الصورة النهائية طويلة بزاف ("+H+"px)، نقص عدد الصور.";return}
+    var c=document.createElement("canvas");c.width=W;c.height=H;
+    var ctx=c.getContext("2d"),y=0;
+    imgs.forEach(function(img,i){ctx.drawImage(img,0,y,W,heights[i]);y+=heights[i]});
+    return canvasBlob(c,"image/jpeg",0.92).then(function(blob){
+      lsBlob=blob;$("#lsDl").disabled=false;
+      $("#lsOut").innerHTML='<img class="preview" alt="الصورة الطويلة" style="max-height:520px;object-fit:contain" src="'+URL.createObjectURL(blob)+'">';
+      $("#lsMsg").textContent="تم ✓ الأبعاد "+W+"×"+H+" — الحجم "+fmtBytes(blob.size);
+    });
+  }).catch(function(){$("#lsMsg").textContent="ما قدرناش نقراو صورة من الصور."});
+});
+$("#lsDl").addEventListener("click",function(){if(lsBlob)downloadBlob(lsBlob,"MD-long-image.jpg")});
+
+/* ================= 4 compress ================= */
+var cpImg=null,cpBlob=null,cpOrig=0;
+$("#cpFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;cpOrig=f.size;
+  loadImage(f).then(function(img){cpImg=img;$("#cpOut").innerHTML="";
+    $("#cpResult").innerHTML="<h4>الصورة الأصلية</h4><div class='kv'><div><b>"+fmtBytes(cpOrig)+"</b><span>الحجم</span></div>"+
+    "<div><b>"+img.naturalWidth+"×"+img.naturalHeight+"</b><span>الأبعاد</span></div></div>";
+  });
+});
+$("#cpQuality").addEventListener("input",function(){$("#cpQVal").textContent=this.value+"%"});
+$("#cpMake").addEventListener("click",function(){
+  if(!cpImg){toast("اختر صورة أولاً");return}
+  var maxW=parseInt($("#cpWidth").value,10);
+  var scale=maxW&&cpImg.naturalWidth>maxW?maxW/cpImg.naturalWidth:1;
+  var c=document.createElement("canvas");
+  c.width=Math.round(cpImg.naturalWidth*scale);c.height=Math.round(cpImg.naturalHeight*scale);
+  var ctx=c.getContext("2d");
+  if($("#cpFormat").value==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)}
+  ctx.drawImage(cpImg,0,0,c.width,c.height);
+  canvasBlob(c,$("#cpFormat").value,$("#cpQuality").value/100).then(function(blob){
+    cpBlob=blob;$("#cpDl").disabled=false;
+    var saved=cpOrig?Math.max(0,Math.round((1-blob.size/cpOrig)*100)):0;
+    $("#cpResult").innerHTML="<h4>النتيجة</h4><div class='kv'>"+
+      "<div><b>"+fmtBytes(cpOrig)+"</b><span>قبل</span></div>"+
+      "<div><b>"+fmtBytes(blob.size)+"</b><span>بعد</span></div>"+
+      "<div><b>"+saved+"%</b><span>ربحت</span></div>"+
+      "<div><b>"+c.width+"×"+c.height+"</b><span>الأبعاد الجديدة</span></div></div>";
+    $("#cpOut").innerHTML='<img class="preview" alt="الصورة المضغوطة" src="'+URL.createObjectURL(blob)+'">';
+  });
+});
+$("#cpDl").addEventListener("click",function(){
+  if(cpBlob)downloadBlob(cpBlob,"MD-compressed."+($("#cpFormat").value==="image/webp"?"webp":"jpg"))});
+
+/* ================= 5 convert ================= */
+var cvImg=null,cvRot=0,cvFlip=false;
+$("#cvFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  loadImage(f).then(function(img){cvImg=img;cvRot=0;cvFlip=false;
+    $("#cvW").value=img.naturalWidth;$("#cvH").value=img.naturalHeight;
+    $("#cvMsg").textContent="الأبعاد الأصلية "+img.naturalWidth+"×"+img.naturalHeight;
+    renderConvert()});
+});
+function renderConvert(){
+  if(!cvImg)return;
+  var w=parseInt($("#cvW").value,10)||cvImg.naturalWidth;
+  var h=parseInt($("#cvH").value,10)||Math.round(cvImg.naturalHeight*w/cvImg.naturalWidth);
+  var swap=cvRot%180!==0;
+  var c=document.createElement("canvas");c.width=swap?h:w;c.height=swap?w:h;
+  var ctx=c.getContext("2d");
+  if($("#cvFormat").value==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)}
+  ctx.translate(c.width/2,c.height/2);ctx.rotate(cvRot*Math.PI/180);
+  if(cvFlip)ctx.scale(-1,1);
+  ctx.drawImage(cvImg,-w/2,-h/2,w,h);
+  c.className="preview";c.style.maxHeight="460px";
+  $("#cvOut").innerHTML="";$("#cvOut").appendChild(c);
+  $("#cvDl").disabled=false;$("#cvDl").dataset.ready="1";
+  window._cvCanvas=c;
+}
+["cvFormat","cvW","cvH"].forEach(function(id){$("#"+id).addEventListener("change",renderConvert)});
+$("#cvRotate").addEventListener("click",function(){cvRot=(cvRot+90)%360;renderConvert()});
+$("#cvFlip").addEventListener("click",function(){cvFlip=!cvFlip;renderConvert()});
+$("#cvDl").addEventListener("click",function(){
+  if(!window._cvCanvas)return;
+  var fmt=$("#cvFormat").value,ext=fmt.split("/")[1].replace("jpeg","jpg");
+  canvasBlob(window._cvCanvas,fmt,0.92).then(function(b){downloadBlob(b,"MD-image."+ext);toast("تنزّلت ✓")});
+});
+
+/* ================= 6 palette ================= */
+function rgbToHex(r,g,b){return "#"+[r,g,b].map(function(v){return v.toString(16).padStart(2,"0")}).join("")}
+function hexToRgb(hex){var m=/^#?([0-9a-f]{6})$/i.exec(hex.trim());if(!m)return null;
+  var n=parseInt(m[1],16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0;
+  if(mx!==mn){var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+    if(mx===r)h=((g-b)/d+(g<b?6:0));else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60}
+  return{h:Math.round(h),s:Math.round(s*100),l:Math.round(l*100)}}
+function showColorConv(hex){
+  var rgb=hexToRgb(hex);if(!rgb)return;
+  var hsl=rgbToHsl(rgb.r,rgb.g,rgb.b);
+  $("#plConv").innerHTML="<div class='kv'>"+
+    "<div><b class='mono'>"+hex.toUpperCase()+"</b><span>HEX</span></div>"+
+    "<div><b class='mono' style='font-size:15px'>rgb("+rgb.r+", "+rgb.g+", "+rgb.b+")</b><span>RGB</span></div>"+
+    "<div><b class='mono' style='font-size:15px'>hsl("+hsl.h+", "+hsl.s+"%, "+hsl.l+"%)</b><span>HSL</span></div></div>"+
+    '<div class="btns"><button class="btn ghost small" id="plCopyHex" type="button">انسخ HEX</button></div>';
+  $("#plCopyHex").addEventListener("click",function(){copyText(hex.toUpperCase())});
+}
+$("#plColor").addEventListener("input",function(){$("#plHex").value=this.value;showColorConv(this.value)});
+$("#plHex").addEventListener("input",function(){var rgb=hexToRgb(this.value);
+  if(rgb){$("#plColor").value=this.value.trim().charAt(0)==="#"?this.value.trim():"#"+this.value.trim();showColorConv($("#plColor").value)}});
+showColorConv("#0a5a54");
+$("#plFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  loadImage(f).then(function(img){
+    var max=720,scale=Math.min(1,max/img.naturalWidth);
+    var c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+    var ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
+    c.className="preview";c.style.cursor="crosshair";c.title="اضغط للقط لون";
+    $("#plOut").innerHTML="";$("#plOut").appendChild(c);
+    c.addEventListener("click",function(e){
+      var r=c.getBoundingClientRect();
+      var x=Math.floor((e.clientX-r.left)*c.width/r.width),y=Math.floor((e.clientY-r.top)*c.height/r.height);
+      var d=ctx.getImageData(x,y,1,1).data,hex=rgbToHex(d[0],d[1],d[2]);
+      $("#plPicked").innerHTML="اللون الملقط: <b class='mono'>"+hex.toUpperCase()+"</b> — اضغط عليه للنسخ";
+      $("#plColor").value=hex;$("#plHex").value=hex;showColorConv(hex);
+      $("#plPicked").onclick=function(){copyText(hex.toUpperCase())};
+    });
+    /* dominant colors */
+    var small=document.createElement("canvas");small.width=80;small.height=Math.max(1,Math.round(80*img.naturalHeight/img.naturalWidth));
+    var sctx=small.getContext("2d",{willReadFrequently:true});sctx.drawImage(img,0,0,small.width,small.height);
+    var data=sctx.getImageData(0,0,small.width,small.height).data,counts={};
+    for(var i=0;i<data.length;i+=16){
+      var key=[data[i]>>5,data[i+1]>>5,data[i+2]>>5].join(",");
+      if(!counts[key])counts[key]={n:0,r:0,g:0,b:0};
+      counts[key].n++;counts[key].r+=data[i];counts[key].g+=data[i+1];counts[key].b+=data[i+2];
+    }
+    var top=Object.keys(counts).map(function(k){return counts[k]}).sort(function(a,b){return b.n-a.n}).slice(0,8);
+    $("#plSwatches").innerHTML=top.map(function(o){
+      var hex=rgbToHex(Math.round(o.r/o.n),Math.round(o.g/o.n),Math.round(o.b/o.n));
+      return '<button class="swatch" data-hex="'+hex+'" type="button"><i style="background:'+hex+'"></i><b>'+hex.toUpperCase()+"</b></button>";
+    }).join("");
+    $$("#plSwatches .swatch").forEach(function(s){s.addEventListener("click",function(){
+      copyText(s.dataset.hex.toUpperCase(),"تنسخ اللون "+s.dataset.hex.toUpperCase());
+      $("#plColor").value=s.dataset.hex;$("#plHex").value=s.dataset.hex;showColorConv(s.dataset.hex)})});
+  });
+});
+
+/* ================= 7 zip ================= */
+var zipList=[];
+$("#zipFiles").addEventListener("change",function(){
+  zipList=Array.prototype.slice.call(this.files);
+  var total=zipList.reduce(function(a,f){return a+f.size},0);
+  $("#zipList").innerHTML=zipList.map(function(f){
+    return "<li><b>"+esc(f.name)+"</b><span>"+fmtBytes(f.size)+"</span></li>"}).join("");
+  $("#zipMsg").textContent=zipList.length?("اخترت "+zipList.length+" ملف — المجموع "+fmtBytes(total)):"";
+});
+$("#zipMake").addEventListener("click",function(){
+  if(!zipList.length){toast("اختر الملفات أولاً");return}
+  if(!window.JSZip){$("#zipMsg").textContent="مكتبة ZIP ما تحمّلتش، تحقق من الإنترنت وعاود.";return}
+  $("#zipMsg").textContent="جاري الضغط…";
+  var zip=new JSZip(),seen={};
+  zipList.forEach(function(f){
+    var name=f.name;
+    if(seen[name]){var dot=name.lastIndexOf(".");name=dot>0?name.slice(0,dot)+" ("+seen[name]+")"+name.slice(dot):name+" ("+seen[name]+")"}
+    seen[f.name]=(seen[f.name]||0)+1;
+    zip.file(name,f);
+  });
+  zip.generateAsync({type:"blob",compression:"DEFLATE"}).then(function(blob){
+    var name=($("#zipName").value.trim()||"MD-files")+".zip";
+    downloadBlob(blob,name);
+    $("#zipMsg").textContent="تم ✓ "+name+" — "+fmtBytes(blob.size);
+    toast("ZIP جاهز ✓");
+  });
+});
+
+/* ================= 8 file info ================= */
+var fiHash="";
+$("#fiFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  $("#fiResult").innerHTML="<h4>"+esc(f.name)+"</h4><div class='kv'>"+
+    "<div><b>"+fmtBytes(f.size)+"</b><span>الحجم</span></div>"+
+    "<div><b style='font-size:14px'>"+esc(f.type||"غير معروف")+"</b><span>النوع</span></div>"+
+    "<div><b style='font-size:14px'>"+new Date(f.lastModified).toLocaleDateString("ar-DZ")+"</b><span>آخر تعديل</span></div></div>"+
+    "<p class='note'>جاري حساب البصمة SHA-256…</p>";
+  f.arrayBuffer().then(function(buf){return crypto.subtle.digest("SHA-256",buf)}).then(function(h){
+    fiHash=Array.prototype.map.call(new Uint8Array(h),function(b){return b.toString(16).padStart(2,"0")}).join("");
+    $("#fiResult").innerHTML+="<p class='note'>البصمة SHA-256:</p><p class='mono' style='font-size:12.5px'>"+fiHash+"</p>";
+    $("#fiCopy").disabled=false;
+  }).catch(function(){$("#fiResult").innerHTML+="<p class='note warn'>ما قدرناش نحسبو البصمة لهذا الملف.</p>"});
+});
+$("#fiCopy").addEventListener("click",function(){if(fiHash)copyText(fiHash,"تنسخت البصمة ✓")});
+</script>
+
+<script>
+/* ================= 9 QR generator ================= */
+$("#qgType").addEventListener("change",function(){
+  var v=this.value;
+  $("#qgTextWrap").style.display=v==="text"?"block":"none";
+  $("#qgWifiWrap").style.display=v==="wifi"?"block":"none";
+  $("#qgWaWrap").style.display=v==="wa"?"block":"none";
+  $("#qgMailWrap").style.display=v==="mail"?"block":"none";
+});
+var qgCanvas=null;
+$("#qgMake").addEventListener("click",function(){
+  var type=$("#qgType").value,payload="";
+  if(type==="text")payload=$("#qgText").value.trim();
+  else if(type==="wifi"){var ssid=$("#qgSsid").value.trim();
+    if(!ssid){toast("اكتب اسم الشبكة");return}
+    payload="WIFI:T:WPA;S:"+ssid.replace(/([\\;,:"])/g,"\\$1")+";P:"+$("#qgPass").value.replace(/([\\;,:"])/g,"\\$1")+";;";}
+  else if(type==="wa"){var ph=$("#qgPhone").value.replace(/[^0-9]/g,"");
+    if(ph.length<8){toast("اكتب رقم هاتف صحيح مع رمز البلد");return}
+    payload="https://wa.me/"+ph+($("#qgWaMsg").value.trim()?"?text="+encodeURIComponent($("#qgWaMsg").value.trim()):"");}
+  else{payload="mailto:"+$("#qgMail").value.trim();if(payload==="mailto:"){toast("اكتب البريد");return}}
+  if(!payload){toast("اكتب الرابط ولا النص أولاً");return}
+  if(!window.qrcode){$("#qgMsg").textContent="مكتبة QR ما تحمّلتش، تحقق من الإنترنت وعاود.";return}
+  var size=parseInt($("#qgSize").value,10);
+  try{
+    if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs["UTF-8"])
+      qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
+    var qr=qrcode(0,"M");qr.addData(payload);qr.make();
+    var count=qr.getModuleCount(),margin=2;
+    var c=document.createElement("canvas");c.width=size;c.height=size;
+    var ctx=c.getContext("2d"),cell=size/(count+margin*2);
+    ctx.fillStyle=$("#qgBg").value;ctx.fillRect(0,0,size,size);
+    ctx.fillStyle=$("#qgFg").value;
+    for(var r=0;r<count;r++)for(var col=0;col<count;col++)
+      if(qr.isDark(r,col))ctx.fillRect(Math.round((col+margin)*cell),Math.round((r+margin)*cell),
+        Math.ceil(cell),Math.ceil(cell));
+    qgCanvas=c;c.className="preview";c.style.width="min(320px,100%)";
+    $("#qgOut").innerHTML="";$("#qgOut").appendChild(c);
+    $("#qgDl").disabled=false;
+    $("#qgMsg").textContent="تم ✓ جرّب تمسحه بكاميرا هاتفك قبل ما تنشره.";
+  }catch(e){$("#qgMsg").textContent="النص طويل بزاف على QR واحد، نقص منه."}
+});
+$("#qgDl").addEventListener("click",function(){
+  if(qgCanvas)canvasBlob(qgCanvas,"image/png").then(function(b){downloadBlob(b,"MD-QR.png");toast("تنزّل QR ✓")})});
+
+/* ================= 10 QR reader ================= */
+var qrStream=null,qrScanning=false,qrValue="";
+function qrFound(val){
+  qrValue=val;
+  var isUrl=/^https?:\/\//i.test(val);
+  $("#qrResult").innerHTML="<h4>النتيجة</h4><p class='"+(isUrl?"mono":"")+"' style='word-break:break-all;line-height:1.8'>"+esc(val)+"</p>";
+  $("#qrCopy").disabled=false;
+  var open=$("#qrOpen");
+  if(isUrl){open.href=val;open.style.display="inline-flex"}else open.style.display="none";
+  $("#qrMsg").textContent="لقينا الرمز ✓";
+  toast("تقرا QR ✓");
+}
+function scanImageData(ctx,w,h){
+  if(!window.jsQR)return null;
+  var d=ctx.getImageData(0,0,w,h);
+  var code=jsQR(d.data,w,h,{inversionAttempts:"attemptBoth"});
+  return code?code.data:null;
+}
+$("#qrFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  if(!window.jsQR){$("#qrMsg").textContent="مكتبة القراءة ما تحمّلتش، تحقق من الإنترنت وعاود.";return}
+  loadImage(f).then(function(img){
+    var max=1600,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    var c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+    var ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
+    var val=scanImageData(ctx,c.width,c.height);
+    if(val)qrFound(val);
+    else{$("#qrResult").innerHTML="";$("#qrMsg").textContent="ما لقينا حتى QR في الصورة — جرّب صورة أوضح وأقرب للرمز."}
+  });
+});
+$("#qrCam").addEventListener("click",function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("#qrMsg").textContent="الكاميرا ما هيش متاحة هنا — استعمل صورة فيها QR.";return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(stream){
+    qrStream=stream;qrScanning=true;
+    var v=$("#qrVideo");v.srcObject=stream;v.style.display="block";v.play();
+    $("#qrCam").disabled=true;$("#qrCamStop").disabled=false;
+    $("#qrMsg").textContent="وجّه الكاميرا لرمز QR…";
+    var c=document.createElement("canvas"),ctx=c.getContext("2d",{willReadFrequently:true});
+    (function loop(){
+      if(!qrScanning)return;
+      if(v.readyState===v.HAVE_ENOUGH_DATA){
+        c.width=v.videoWidth;c.height=v.videoHeight;ctx.drawImage(v,0,0);
+        var val=scanImageData(ctx,c.width,c.height);
+        if(val){qrFound(val);stopCam();return}
+      }
+      requestAnimationFrame(loop);
+    })();
+  }).catch(function(){$("#qrMsg").textContent="ما قدرناش نشغّلو الكاميرا — اسمح بالكاميرا ولا استعمل صورة."});
+});
+function stopCam(){
+  qrScanning=false;
+  if(qrStream){qrStream.getTracks().forEach(function(t){t.stop()});qrStream=null}
+  var v=$("#qrVideo");if(v){v.style.display="none";v.srcObject=null}
+  var b=$("#qrCam");if(b)b.disabled=false;
+  var s=$("#qrCamStop");if(s)s.disabled=true;
+}
+$("#qrCamStop").addEventListener("click",stopCam);
+$("#qrCopy").addEventListener("click",function(){if(qrValue)copyText(qrValue)});
+
+/* ================= 11 barcode ================= */
+$("#bcMake").addEventListener("click",function(){
+  var text=$("#bcText").value.trim(),fmt=$("#bcFormat").value;
+  if(!text){toast("اكتب النص ولا الرقم");return}
+  if(fmt==="EAN13"&&!/^\d{12,13}$/.test(text)){$("#bcMsg").textContent="EAN-13 يحتاج 12 رقم (نزيدو رقم التحقق) ولا 13 رقم كامل.";return}
+  if(!window.JsBarcode){$("#bcMsg").textContent="مكتبة الباركود ما تحمّلتش، تحقق من الإنترنت وعاود.";return}
+  var c=document.createElement("canvas");
+  try{
+    JsBarcode(c,text,{format:fmt,width:3,height:130,displayValue:true,fontSize:22,margin:16,background:"#ffffff"});
+  }catch(e){$("#bcMsg").textContent="هذا النص ما يصلحش لهذا النوع — جرّب CODE128.";return}
+  c.className="preview";c.style.background="#fff";c.style.maxWidth="100%";
+  $("#bcOut").innerHTML="";$("#bcOut").appendChild(c);
+  window._bcCanvas=c;$("#bcDl").disabled=false;$("#bcMsg").textContent="تم ✓";
+});
+$("#bcDl").addEventListener("click",function(){
+  if(window._bcCanvas)canvasBlob(window._bcCanvas,"image/png").then(function(b){downloadBlob(b,"MD-barcode.png")})});
+
+/* ================= 12 direct download ================= */
+function ddUrlVal(){var u=$("#ddUrl").value.trim();
+  if(u&&!/^https?:\/\//i.test(u))u="https://"+u;return u}
+$("#ddOpen").addEventListener("click",function(){
+  var u=ddUrlVal();if(!u){toast("الصق الرابط أولاً");return}
+  window.open(u,"_blank","noopener");
+});
+$("#ddGo").addEventListener("click",function(){
+  var u=ddUrlVal();if(!u){toast("الصق الرابط أولاً");return}
+  $("#ddMsg").textContent="جاري جلب الملف…";
+  fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(blob){
+    var name="MD-download";
+    try{var p=new URL(u).pathname.split("/").filter(Boolean).pop();if(p)name=decodeURIComponent(p)}catch(e){}
+    downloadBlob(blob,name);
+    $("#ddMsg").textContent="تم ✓ نزّلنا "+name+" ("+fmtBytes(blob.size)+")";
+  }).catch(function(){
+    $("#ddMsg").innerHTML="الموقع رفض التنزيل المباشر من المتصفح (CORS ولا حماية). جرّب زر <b>افتح الرابط</b> ونزّل من تما.";
+  });
+});
+
+/* ================= 13 URL tools ================= */
+$("#urlEnc").addEventListener("click",function(){
+  var v=$("#urlIn").value;if(!v.trim()){toast("اكتب شيئاً أولاً");return}
+  $("#urlIn").value=encodeURIComponent(v);$("#urlOut").innerHTML="<h4>تم الترميز ✓</h4>"});
+$("#urlDec").addEventListener("click",function(){
+  var v=$("#urlIn").value;if(!v.trim()){toast("اكتب شيئاً أولاً");return}
+  try{$("#urlIn").value=decodeURIComponent(v);$("#urlOut").innerHTML="<h4>تم فك الترميز ✓</h4>"}
+  catch(e){$("#urlOut").innerHTML="<h4>هذا النص ما هوش مرمّز بصيغة صحيحة</h4>"}});
+$("#urlCopy").addEventListener("click",function(){if($("#urlIn").value)copyText($("#urlIn").value)});
+$("#urlParse").addEventListener("click",function(){
+  var v=$("#urlIn").value.trim();if(!v){toast("الصق رابطاً أولاً");return}
+  if(!/^https?:\/\//i.test(v))v="https://"+v;
+  var u;try{u=new URL(v)}catch(e){$("#urlOut").innerHTML="<h4>هذا ما هوش رابط صحيح</h4>";return}
+  var params=[];u.searchParams.forEach(function(val,k){params.push("<li><b class='mono'>"+esc(k)+"</b><span class='mono'>"+esc(val)+"</span></li>")});
+  $("#urlOut").innerHTML="<h4>تحليل الرابط</h4><div class='kv'>"+
+    "<div><b class='mono' style='font-size:14px'>"+esc(u.hostname)+"</b><span>الموقع</span></div>"+
+    "<div><b class='mono' style='font-size:14px'>"+esc(u.pathname)+"</b><span>المسار</span></div>"+
+    "<div><b>"+params.length+"</b><span>باراميتر</span></div></div>"+
+    (params.length?"<ul class='filelist'>"+params.join("")+"</ul>":"");
+});
+</script>
+
+<script>
+/* ================= 14 word counter ================= */
+function countWords(t){var m=t.trim().match(/\S+/g);return m?m.length:0}
+$("#wcText").addEventListener("input",function(){
+  var t=this.value,words=countWords(t);
+  var sentences=(t.match(/[.!؟?…]+/g)||[]).length;
+  var lines=t?t.split(/\n/).length:0;
+  var paras=t.trim()?t.trim().split(/\n\s*\n/).length:0;
+  var freq={};(t.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).forEach(function(w){if(w.length>2)freq[w]=(freq[w]||0)+1});
+  var top=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]}).slice(0,3);
+  $("#wcOut").innerHTML="<div class='kv'>"+
+    "<div><b>"+words+"</b><span>كلمة</span></div>"+
+    "<div><b>"+t.length+"</b><span>حرف مع المسافات</span></div>"+
+    "<div><b>"+t.replace(/\s/g,"").length+"</b><span>حرف بلا مسافات</span></div>"+
+    "<div><b>"+sentences+"</b><span>جملة</span></div>"+
+    "<div><b>"+lines+"</b><span>سطر</span></div>"+
+    "<div><b>"+paras+"</b><span>فقرة</span></div>"+
+    "<div><b>"+(words?Math.max(1,Math.round(words/180)):"0")+" د</b><span>وقت القراءة تقريباً</span></div></div>"+
+    (top.length?"<p class='note'>أكثر الكلمات تكراراً: "+top.map(function(w){return "<b>"+esc(w)+"</b> ("+freq[w]+")"}).join("، ")+"</p>":"");
+});
+$("#wcText").dispatchEvent(new Event("input"));
+
+/* ================= 15 text transform ================= */
+$$("[data-tc]").forEach(function(btn){btn.addEventListener("click",function(){
+  var el=$("#tcText"),t=el.value;
+  if(!t.trim()){toast("اكتب النص أولاً");return}
+  var op=btn.dataset.tc;
+  if(op==="upper")t=t.toUpperCase();
+  else if(op==="lower")t=t.toLowerCase();
+  else if(op==="title")t=t.toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()});
+  else if(op==="reverse")t=Array.from(t).reverse().join("");
+  else if(op==="spaces")t=t.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  else if(op==="sort")t=t.split("\n").sort(function(a,b){return a.localeCompare(b,"ar")}).join("\n");
+  else if(op==="dedupe"){var seen={};t=t.split("\n").filter(function(l){var k=l.trim();if(seen[k])return false;seen[k]=1;return true}).join("\n")}
+  else if(op==="empty")t=t.split("\n").filter(function(l){return l.trim()}).join("\n");
+  el.value=t;toast("تم ✓");
+})});
+$("#tcCopy").addEventListener("click",function(){if($("#tcText").value)copyText($("#tcText").value);else toast("النص فارغ")});
+$("#tcDl").addEventListener("click",function(){
+  if(!$("#tcText").value.trim()){toast("النص فارغ");return}
+  downloadText($("#tcText").value,"MD-text.txt")});
+
+/* ================= 16 base64 ================= */
+function b64EncodeUnicode(str){return btoa(unescape(encodeURIComponent(str)))}
+function b64DecodeUnicode(str){return decodeURIComponent(escape(atob(str.replace(/\s/g,""))))}
+$("#b64Enc").addEventListener("click",function(){
+  var v=$("#b64Text").value;if(!v){toast("اكتب النص أولاً");return}
+  $("#b64Text").value=b64EncodeUnicode(v);toast("ترمّز ✓")});
+$("#b64Dec").addEventListener("click",function(){
+  var v=$("#b64Text").value.trim();if(!v){toast("الصق Base64 أولاً");return}
+  try{$("#b64Text").value=b64DecodeUnicode(v);toast("تفك ✓")}
+  catch(e){toast("هذا ما هوش Base64 صحيح")}});
+$("#b64Copy").addEventListener("click",function(){if($("#b64Text").value)copyText($("#b64Text").value)});
+$("#b64File").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  if(f.size>5*1024*1024){$("#b64Msg").textContent="الملف كبير بزاف (أكثر من 5MB) لهذه الأداة.";return}
+  var r=new FileReader();
+  r.onload=function(){$("#b64Text").value=String(r.result).split(",")[1]||"";
+    $("#b64Msg").textContent="تم ✓ "+f.name+" ولّى Base64 في الخانة الفوقانية."};
+  r.readAsDataURL(f);
+});
+
+/* ================= 17 JSON ================= */
+function jsonOp(minify){
+  var v=$("#jsText").value.trim();if(!v){toast("الصق JSON أولاً");return}
+  try{var obj=JSON.parse(v);
+    $("#jsText").value=minify?JSON.stringify(obj):JSON.stringify(obj,null,2);
+    var keys=obj&&typeof obj==="object"?Object.keys(obj).length:0;
+    $("#jsMsg").textContent="JSON صحيح ✓"+(keys?" — "+keys+" مفتاح في المستوى الأول":"");
+  }catch(e){$("#jsMsg").innerHTML="<span style='color:var(--bad);font-weight:700'>JSON فيه خطأ:</span> "+esc(e.message)}
+}
+$("#jsFormat").addEventListener("click",function(){jsonOp(false)});
+$("#jsMinify").addEventListener("click",function(){jsonOp(true)});
+$("#jsCopy").addEventListener("click",function(){if($("#jsText").value)copyText($("#jsText").value)});
+
+/* ================= 18 TTS ================= */
+$("#ttsRate").addEventListener("input",function(){$("#ttsRateVal").textContent=this.value+"×"});
+$("#ttsPitch").addEventListener("input",function(){$("#ttsPitchVal").textContent=this.value});
+$("#ttsSpeak").addEventListener("click",function(){
+  var t=$("#ttsText").value.trim();if(!t){toast("اكتب النص أولاً");return}
+  if(!window.speechSynthesis){toast("المتصفح ما يدعمش القراءة الصوتية");return}
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t);
+  var lang=$("#ttsLang").value;
+  u.lang=lang==="ar"?"ar-DZ":lang==="fr"?"fr-FR":"en-US";
+  var voices=speechSynthesis.getVoices();
+  var match=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(lang)===0})[0];
+  if(match)u.voice=match;
+  u.rate=parseFloat($("#ttsRate").value);u.pitch=parseFloat($("#ttsPitch").value);
+  speechSynthesis.speak(u);
+});
+$("#ttsPause").addEventListener("click",function(){
+  if(!window.speechSynthesis)return;
+  if(speechSynthesis.paused)speechSynthesis.resume();else speechSynthesis.pause()});
+$("#ttsStop").addEventListener("click",function(){if(window.speechSynthesis)speechSynthesis.cancel()});
+if(window.speechSynthesis)speechSynthesis.getVoices();
+
+/* ================= 19 quote image ================= */
+var QT_BG=[
+ ["#073b3a","#0e7c6b","#ffffff"],["#111827","#374151","#fbbf24"],["#7c2d12","#ea580c","#ffffff"],
+ ["#312e81","#7c3aed","#ffffff"],["#831843","#db2777","#ffffff"],["#f8fafc","#e2e8f0","#0f172a"],
+ ["#fef3c7","#fde68a","#78350f"],["#082f49","#0284c7","#ffffff"]
+];
+var qtSel=0;
+$("#qtPresets").innerHTML=QT_BG.map(function(g,i){
+  return '<button class="preset'+(i===0?" sel":"")+'" data-qt="'+i+'" type="button" aria-label="خلفية '+(i+1)+
+    '" style="background:linear-gradient(135deg,'+g[0]+","+g[1]+')"></button>'}).join("");
+$$("#qtPresets .preset").forEach(function(p){p.addEventListener("click",function(){
+  qtSel=parseInt(p.dataset.qt,10);
+  $$("#qtPresets .preset").forEach(function(x){x.classList.toggle("sel",x===p)});
+  drawQuote()})});
+function wrapText(ctx,text,maxW){
+  var words=text.split(/\s+/),lines=[],line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test;
+  });
+  if(line)lines.push(line);return lines;
+}
+function drawQuote(){
+  var c=$("#qtCanvas");if(!c)return;
+  var ctx=c.getContext("2d"),g=QT_BG[qtSel];
+  var grad=ctx.createLinearGradient(0,0,1080,1080);
+  grad.addColorStop(0,g[0]);grad.addColorStop(1,g[1]);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1080);
+  ctx.strokeStyle=g[2];ctx.globalAlpha=.35;ctx.lineWidth=3;
+  ctx.strokeRect(48,48,1080-96,1080-96);ctx.globalAlpha=1;
+  var size=parseInt($("#qtSize").value,10);
+  ctx.fillStyle=g[2];ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="800 "+size+"px Tajawal, sans-serif";
+  var lines=wrapText(ctx,$("#qtText").value.trim()||"اكتب نصك",880);
+  var lh=size*1.55,total=lines.length*lh,y=540-total/2+lh/2;
+  lines.forEach(function(l){ctx.fillText(l,540,y);y+=lh});
+  var author=$("#qtAuthor").value.trim();
+  if(author){ctx.font="700 40px Tajawal, sans-serif";ctx.globalAlpha=.85;
+    ctx.fillText(author,540,540+total/2+70);ctx.globalAlpha=1}
+}
+["qtText","qtAuthor"].forEach(function(id){$("#"+id).addEventListener("input",drawQuote)});
+$("#qtSize").addEventListener("input",function(){$("#qtSizeVal").textContent=this.value;drawQuote()});
+$("#qtDl").addEventListener("click",function(){
+  drawQuote();
+  canvasBlob($("#qtCanvas"),"image/png").then(function(b){downloadBlob(b,"MD-post.png");toast("تنزّلت الصورة ✓")})});
+</script>
+
+<script>
+/* ================= 20 percent ================= */
+function calcPercent(){
+  var a=parseFloat($("#pcAmount").value),r=parseFloat($("#pcRate").value);
+  if(isFinite(a)&&isFinite(r)){
+    var part=a*r/100;
+    $("#pcOut").innerHTML="<div class='kv'>"+
+      "<div><b>"+fmtNum(part)+"</b><span>"+r+"% من "+fmtNum(a)+"</span></div>"+
+      "<div><b>"+fmtNum(a-part)+"</b><span>بعد خصم "+r+"%</span></div>"+
+      "<div><b>"+fmtNum(a+part)+"</b><span>بعد زيادة "+r+"%</span></div></div>";
+  }else $("#pcOut").innerHTML="";
+  var p=parseFloat($("#pcPart").value),w=parseFloat($("#pcWhole").value);
+  $("#pcOut2").innerHTML=(isFinite(p)&&isFinite(w)&&w!==0)
+    ?"<div class='kv'><div><b>"+fmtNum(p/w*100)+"%</b><span>"+fmtNum(p)+" من "+fmtNum(w)+"</span></div></div>":"";
+}
+["pcAmount","pcRate","pcPart","pcWhole"].forEach(function(id){$("#"+id).addEventListener("input",calcPercent)});
+calcPercent();
+
+/* ================= 21 units ================= */
+var UNITS={
+ length:{متر:1,كيلومتر:1000,سنتيمتر:.01,مليمتر:.001,ميل:1609.344,قدم:.3048,بوصة:.0254,ياردة:.9144},
+ weight:{كيلوغرام:1,غرام:.001,طن:1000,رطل:.453592,أوقية:.0283495},
+ data:{بايت:1,كيلوبايت:1024,ميغابايت:1048576,غيغابايت:1073741824,تيرابايت:1099511627776},
+ time:{ثانية:1,دقيقة:60,ساعة:3600,يوم:86400,أسبوع:604800,شهر:2592000,سنة:31536000}
+};
+function fillUnits(){
+  var cat=$("#unCat").value;
+  var names=cat==="temp"?["مئوية °C","فهرنهايت °F","كلفن K"]:Object.keys(UNITS[cat]);
+  var opts=names.map(function(n){return '<option value="'+n+'">'+n+"</option>"}).join("");
+  $("#unFrom").innerHTML=opts;$("#unTo").innerHTML=opts;
+  $("#unTo").selectedIndex=Math.min(1,names.length-1);
+  calcUnits();
+}
+function calcUnits(){
+  var cat=$("#unCat").value,v=parseFloat($("#unVal").value);
+  if(!isFinite(v)){$("#unOut").innerHTML="";return}
+  var from=$("#unFrom").value,to=$("#unTo").value,res;
+  if(cat==="temp"){
+    var c=from.indexOf("مئوية")>-1?v:from.indexOf("فهرنهايت")>-1?(v-32)*5/9:v-273.15;
+    res=to.indexOf("مئوية")>-1?c:to.indexOf("فهرنهايت")>-1?c*9/5+32:c+273.15;
+  }else res=v*UNITS[cat][from]/UNITS[cat][to];
+  $("#unOut").innerHTML="<div class='kv'><div><b>"+fmtNum(v)+" "+esc(from)+"</b><span>تساوي</span></div>"+
+    "<div><b>"+fmtNum(Math.round(res*1e6)/1e6)+" "+esc(to)+"</b><span>النتيجة</span></div></div>";
+}
+$("#unCat").addEventListener("change",fillUnits);
+["unVal","unFrom","unTo"].forEach(function(id){$("#"+id).addEventListener("input",calcUnits);$("#"+id).addEventListener("change",calcUnits)});
+$("#unSwap").addEventListener("click",function(){
+  var a=$("#unFrom").value;$("#unFrom").value=$("#unTo").value;$("#unTo").value=a;calcUnits()});
+fillUnits();
+
+/* ================= 22 age ================= */
+function ymdDiff(from,to){
+  var y=to.getFullYear()-from.getFullYear(),m=to.getMonth()-from.getMonth(),d=to.getDate()-from.getDate();
+  if(d<0){m--;d+=new Date(to.getFullYear(),to.getMonth(),0).getDate()}
+  if(m<0){y--;m+=12}
+  return{y:y,m:m,d:d};
+}
+$("#ageBirth").addEventListener("change",function(){
+  if(!this.value)return;
+  var birth=new Date(this.value+"T00:00:00"),now=new Date();
+  if(birth>now){$("#ageOut").innerHTML="<h4>تاريخ الميلاد في المستقبل؟</h4>";return}
+  var a=ymdDiff(birth,now);
+  var days=Math.floor((now-birth)/86400000);
+  var next=new Date(now.getFullYear(),birth.getMonth(),birth.getDate());
+  if(next<new Date(now.getFullYear(),now.getMonth(),now.getDate()))next.setFullYear(now.getFullYear()+1);
+  var toNext=Math.ceil((next-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+  $("#ageOut").innerHTML="<div class='kv'>"+
+    "<div><b>"+a.y+" سنة</b><span>و"+a.m+" شهر و"+a.d+" يوم</span></div>"+
+    "<div><b>"+fmtNum(days)+"</b><span>يوم عشتو</span></div>"+
+    "<div><b>"+fmtNum(days*24)+"</b><span>ساعة تقريباً</span></div>"+
+    "<div><b>"+(toNext===0?"اليوم 🎉":toNext+" يوم")+"</b><span>لعيد ميلادك الجاي</span></div></div>";
+});
+function calcDateDiff(){
+  var f=$("#ageFrom").value,t=$("#ageTo").value;
+  if(!f||!t){$("#ageOut2").innerHTML="";return}
+  var d1=new Date(f+"T00:00:00"),d2=new Date(t+"T00:00:00");
+  var days=Math.round((d2-d1)/86400000);
+  var a=ymdDiff(days>=0?d1:d2,days>=0?d2:d1);
+  $("#ageOut2").innerHTML="<div class='kv'>"+
+    "<div><b>"+fmtNum(Math.abs(days))+" يوم</b><span>الفرق الكلي</span></div>"+
+    "<div><b>"+a.y+" سنة و"+a.m+" شهر و"+a.d+" يوم</b><span>بالتفصيل</span></div>"+
+    "<div><b>"+fmtNum(Math.abs(days)/7)+" أسبوع</b><span>تقريباً</span></div></div>";
+}
+["ageFrom","ageTo"].forEach(function(id){$("#"+id).addEventListener("change",calcDateDiff)});
+
+/* ================= 23 BMI ================= */
+function calcBmi(){
+  var w=parseFloat($("#bmiW").value),h=parseFloat($("#bmiH").value)/100;
+  if(!w||!h){$("#bmiOut").innerHTML="";return}
+  var bmi=w/(h*h),label,color;
+  if(bmi<18.5){label="نقص في الوزن";color="#0284c7"}
+  else if(bmi<25){label="وزن طبيعي ✓";color="#0e7c6b"}
+  else if(bmi<30){label="زيادة في الوزن";color="#d97706"}
+  else{label="سمنة";color="#c0392b"}
+  var lo=18.5*h*h,hi=24.9*h*h;
+  $("#bmiOut").innerHTML="<div class='kv'>"+
+    "<div><b>"+bmi.toFixed(1)+"</b><span>مؤشر BMI</span></div>"+
+    "<div><b style='color:"+color+"'>"+label+"</b><span>التصنيف</span></div>"+
+    "<div><b>"+lo.toFixed(0)+"–"+hi.toFixed(0)+" كغ</b><span>الوزن الطبيعي لطولك</span></div></div>";
+  var meter=$("#bmiMeter");
+  meter.style.width=Math.min(100,Math.max(4,(bmi-12)/(42-12)*100))+"%";
+  meter.style.background=color;
+}
+["bmiW","bmiH"].forEach(function(id){$("#"+id).addEventListener("input",calcBmi)});
+calcBmi();
+
+/* ================= 24 loan / profit ================= */
+function calcLoan(){
+  var a=parseFloat($("#lnAmount").value),n=parseInt($("#lnMonths").value,10),r=parseFloat($("#lnRate").value);
+  if(isFinite(a)&&n>0&&isFinite(r)){
+    var monthly,total;
+    if(r===0){monthly=a/n;total=a}
+    else{var i=r/100/12;monthly=a*i/(1-Math.pow(1+i,-n));total=monthly*n}
+    $("#lnOut").innerHTML="<div class='kv'>"+
+      "<div><b>"+fmtNum(Math.round(monthly))+"</b><span>القسط الشهري</span></div>"+
+      "<div><b>"+fmtNum(Math.round(total))+"</b><span>المجموع المدفوع</span></div>"+
+      "<div><b>"+fmtNum(Math.round(total-a))+"</b><span>الفائدة الكلية</span></div></div>";
+  }else $("#lnOut").innerHTML="";
+  var cost=parseFloat($("#lnCost").value),sell=parseFloat($("#lnSell").value),qty=parseFloat($("#lnQty").value)||1;
+  if(isFinite(cost)&&isFinite(sell)&&cost!==0){
+    var profit=(sell-cost)*qty;
+    $("#lnOut2").innerHTML="<div class='kv'>"+
+      "<div><b style='color:"+(profit>=0?"var(--good)":"var(--bad)")+"'>"+fmtNum(profit)+"</b><span>الربح الكلي</span></div>"+
+      "<div><b>"+fmtNum((sell-cost)/cost*100)+"%</b><span>نسبة الربح على الشراء</span></div>"+
+      "<div><b>"+fmtNum(sell?((sell-cost)/sell*100):0)+"%</b><span>الهامش من سعر البيع</span></div></div>";
+  }else $("#lnOut2").innerHTML="";
+}
+["lnAmount","lnMonths","lnRate","lnCost","lnSell","lnQty"].forEach(function(id){
+  $("#"+id).addEventListener("input",calcLoan)});
+calcLoan();
+
+/* ================= 25 numbers ================= */
+function toRoman(n){
+  if(n<1||n>3999)return"—";
+  var table=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+  var out="";table.forEach(function(p){while(n>=p[0]){out+=p[1];n-=p[0]}});return out;
+}
+function arabicWords(n){
+  if(n===0)return"صفر";
+  var ones=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  var tens=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  var hundreds=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+  function under1000(x){
+    var parts=[],h=Math.floor(x/100),rest=x%100;
+    if(h)parts.push(hundreds[h]);
+    if(rest<20){if(rest)parts.push(ones[rest])}
+    else{var t=Math.floor(rest/10),o=rest%10;
+      if(o)parts.push(ones[o]+" و"+tens[t]);else parts.push(tens[t])}
+    return parts.join(" و");
+  }
+  var scales=[[1e9,"مليار","ملياران","مليارات"],[1e6,"مليون","مليونان","ملايين"],[1e3,"ألف","ألفان","آلاف"]];
+  var parts=[],rest=n;
+  scales.forEach(function(s){
+    var q=Math.floor(rest/s[0]);rest%=s[0];
+    if(q===1)parts.push(s[1]);
+    else if(q===2)parts.push(s[2]);
+    else if(q>=3&&q<=10)parts.push(under1000(q)+" "+s[3]);
+    else if(q>10)parts.push(under1000(q)+" "+s[1]);
+  });
+  if(rest)parts.push(under1000(rest));
+  return parts.join(" و");
+}
+var nmArabic="";
+function calcNumbers(){
+  var raw=$("#nmIn").value.trim().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)});
+  var n=parseInt(raw.replace(/[^0-9]/g,""),10);
+  if(!isFinite(n)){$("#nmOut").innerHTML="<h4>اكتب رقماً صحيحاً</h4>";nmArabic="";return}
+  nmArabic=String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]});
+  $("#nmOut").innerHTML="<div class='kv'>"+
+    "<div><b>"+nmArabic+"</b><span>بالأرقام العربية</span></div>"+
+    "<div><b class='mono'>"+fmtNum(n)+"</b><span>بفواصل الآلاف</span></div>"+
+    "<div><b class='mono'>"+toRoman(n)+"</b><span>بالروماني</span></div>"+
+    "<div><b class='mono' style='font-size:14px'>"+n.toString(2)+"</b><span>بالثنائي</span></div>"+
+    "<div><b class='mono'>"+n.toString(16).toUpperCase()+"</b><span>بالست عشري</span></div></div>"+
+    "<p class='note'>بالحروف: <b>"+arabicWords(n)+"</b></p>";
+}
+$("#nmIn").addEventListener("input",calcNumbers);
+$("#nmCopyAr").addEventListener("click",function(){if(nmArabic)copyText(nmArabic)});
+calcNumbers();
+
+/* ================= 26 password ================= */
+$("#pwLen").addEventListener("input",function(){$("#pwLenVal").textContent=this.value});
+function securePick(str){
+  var arr=new Uint32Array(1);crypto.getRandomValues(arr);
+  return str[arr[0]%str.length];
+}
+$("#pwMake").addEventListener("click",function(){
+  var sets=[];
+  if($("#pwUpper").checked)sets.push("ABCDEFGHJKLMNPQRSTUVWXYZ");
+  if($("#pwLower").checked)sets.push("abcdefghijkmnpqrstuvwxyz");
+  if($("#pwDigits").checked)sets.push("23456789");
+  if($("#pwSymbols").checked)sets.push("!@#$%&*?_-+=");
+  if(!sets.length){toast("اختر نوع حروف واحد على الأقل");return}
+  var all=sets.join(""),len=parseInt($("#pwLen").value,10),out=[];
+  for(var k=0;k<5;k++){
+    var chars=sets.map(securePick);
+    while(chars.length<len)chars.push(securePick(all));
+    for(var i=chars.length-1;i>0;i--){var a=new Uint32Array(1);crypto.getRandomValues(a);
+      var j=a[0]%(i+1),tmp=chars[i];chars[i]=chars[j];chars[j]=tmp}
+    out.push(chars.join(""));
+  }
+  var bits=Math.round(len*Math.log2(all.length));
+  var label=bits<50?"ضعيفة":bits<80?"متوسطة":bits<110?"قوية":"قوية جداً ✓";
+  var color=bits<50?"var(--bad)":bits<80?"#d97706":"var(--good)";
+  $("#pwOut").innerHTML="<h4>القوة: <span style='color:"+color+"'>"+label+"</span> ("+bits+" بت)</h4>"+
+    out.map(function(p,i){
+      return "<div style='display:flex;gap:10px;align-items:center;margin-bottom:8px'>"+
+        "<code class='mono' style='flex:1;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:15px'>"+esc(p)+"</code>"+
+        '<button class="btn ghost small" data-pw="'+i+'" type="button">انسخ</button></div>'}).join("");
+  $$("#pwOut [data-pw]").forEach(function(b){b.addEventListener("click",function(){
+    copyText(out[parseInt(b.dataset.pw,10)],"تنسخت كلمة السر ✓")})});
+});
+
+/* ================= 27 uuid / random ================= */
+var uuFirst="";
+$("#uuMake").addEventListener("click",function(){
+  var list=[];
+  for(var i=0;i<5;i++){
+    list.push(window.crypto&&crypto.randomUUID?crypto.randomUUID():
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+        var r=Math.random()*16|0,v=c==="x"?r:(r&0x3|0x8);return v.toString(16)}));
+  }
+  uuFirst=list[0];$("#uuCopy").disabled=false;
+  $("#uuOut").innerHTML=list.map(function(u){
+    return "<p class='mono' style='margin:6px 0;font-size:13.5px'>"+u+"</p>"}).join("");
+});
+$("#uuCopy").addEventListener("click",function(){if(uuFirst)copyText(uuFirst,"تنسخ UUID ✓")});
+$("#uuRoll").addEventListener("click",function(){
+  var min=parseInt($("#uuMin").value,10),max=parseInt($("#uuMax").value,10);
+  if(!isFinite(min)||!isFinite(max)){toast("اكتب حدوداً صحيحة");return}
+  if(min>max){var t=min;min=max;max=t}
+  var a=new Uint32Array(1);crypto.getRandomValues(a);
+  $("#uuBig").textContent=min+(a[0]%(max-min+1));
+});
+$("#uuCoin").addEventListener("click",function(){
+  var a=new Uint32Array(1);crypto.getRandomValues(a);
+  $("#uuBig").textContent=a[0]%2?"وجه":"ظهر";
+  $("#uuBig").style.fontSize="40px";
+});
+$("#uuDice").addEventListener("click",function(){
+  var a=new Uint32Array(1);crypto.getRandomValues(a);
+  $("#uuBig").textContent="⚀⚁⚂⚃⚄⚅"[a[0]%6]+"  "+(a[0]%6+1);
+});
+
+/* ================= 28 timer ================= */
+var swStartAt=0,swElapsed=0,swInt=null,swLapN=0;
+function swFmt(ms){
+  var s=ms/1000,m=Math.floor(s/60),sec=Math.floor(s%60),tenth=Math.floor((ms%1000)/100);
+  return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")+"."+tenth;
+}
+$("#swStart").addEventListener("click",function(){
+  if(swInt){clearInterval(swInt);swInt=null;swElapsed+=Date.now()-swStartAt;this.textContent="كمّل"}
+  else{swStartAt=Date.now();this.textContent="أوقف";
+    swInt=setInterval(function(){$("#swDisplay").textContent=swFmt(swElapsed+Date.now()-swStartAt)},97)}
+});
+$("#swLap").addEventListener("click",function(){
+  var cur=swElapsed+(swInt?Date.now()-swStartAt:0);
+  if(!cur)return;swLapN++;
+  var li=document.createElement("li");
+  li.innerHTML="<b>لفة "+swLapN+"</b><span class='mono'>"+swFmt(cur)+"</span>";
+  $("#swLaps").prepend(li);
+});
+$("#swReset").addEventListener("click",function(){
+  clearInterval(swInt);swInt=null;swElapsed=0;swLapN=0;
+  $("#swDisplay").textContent="00:00.0";$("#swStart").textContent="ابدأ";$("#swLaps").innerHTML=""});
+var cdTotal=25*60,cdLeft=25*60,cdInt=null,cdEnd=0;
+function cdFmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function cdShow(){
+  $("#cdDisplay").textContent=cdFmt(Math.max(0,cdLeft));
+  $("#cdMeter").style.width=(cdTotal?Math.max(0,cdLeft/cdTotal*100):0)+"%";
+}
+function beep(){
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    var ctx=new AC(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);o.frequency.value=880;
+    g.gain.setValueAtTime(.25,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.2);
+    o.start();o.stop(ctx.currentTime+1.2);
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+$$("[data-cd]").forEach(function(b){b.addEventListener("click",function(){
+  $("#cdMin").value=b.dataset.cd;
+  cdTotal=cdLeft=parseInt(b.dataset.cd,10)*60;cdShow();
+  clearInterval(cdInt);cdInt=null;$("#cdStart").textContent="ابدأ العدّاد";
+})});
+$("#cdMin").addEventListener("change",function(){
+  cdTotal=cdLeft=Math.max(1,parseInt(this.value,10)||25)*60;cdShow()});
+$("#cdStart").addEventListener("click",function(){
+  if(cdInt){clearInterval(cdInt);cdInt=null;this.textContent="كمّل";return}
+  if(cdLeft<=0)cdLeft=cdTotal;
+  cdEnd=Date.now()+cdLeft*1000;this.textContent="أوقف";
+  cdInt=setInterval(function(){
+    cdLeft=Math.round((cdEnd-Date.now())/1000);cdShow();
+    if(cdLeft<=0){clearInterval(cdInt);cdInt=null;cdLeft=0;cdShow();
+      $("#cdStart").textContent="ابدأ العدّاد";beep();toast("خلص الوقت ⏰")}
+  },250);
+});
+$("#cdReset").addEventListener("click",function(){
+  clearInterval(cdInt);cdInt=null;
+  cdTotal=cdLeft=Math.max(1,parseInt($("#cdMin").value,10)||25)*60;
+  $("#cdStart").textContent="ابدأ العدّاد";cdShow()});
+cdShow();
+
+/* ================= 29 draw ================= */
+var drInit=false,drDrawing=false,drErasing=false,drLast=null;
+function initDraw(){
+  var c=$("#drawCanvas");
+  if(!drInit){
+    var ctx=c.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+    ctx.lineCap="round";ctx.lineJoin="round";
+    function pos(e){var r=c.getBoundingClientRect();
+      return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+    c.addEventListener("pointerdown",function(e){drDrawing=true;drLast=pos(e);c.setPointerCapture(e.pointerId)});
+    c.addEventListener("pointermove",function(e){
+      if(!drDrawing)return;
+      var p=pos(e);
+      ctx.strokeStyle=drErasing?"#ffffff":$("#drColor").value;
+      ctx.lineWidth=parseInt($("#drSize").value,10)*(drErasing?3:1);
+      ctx.beginPath();ctx.moveTo(drLast.x,drLast.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+      drLast=p;
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      c.addEventListener(ev,function(){drDrawing=false})});
+    drInit=true;
+  }
+}
+$("#drSize").addEventListener("input",function(){$("#drSizeVal").textContent=this.value});
+$("#drEraser").addEventListener("click",function(){
+  drErasing=!drErasing;
+  this.textContent=drErasing?"القلم":"الممحاة";
+  this.classList.toggle("accent",drErasing);
+});
+$("#drClear").addEventListener("click",function(){
+  var c=$("#drawCanvas"),ctx=c.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);toast("تمسحت اللوحة")});
+$("#drDl").addEventListener("click",function(){
+  canvasBlob($("#drawCanvas"),"image/png").then(function(b){downloadBlob(b,"MD-drawing.png");toast("تنزّلت الرسمة ✓")})});
+
+/* ================= 30 notes ================= */
+$("#ntText").addEventListener("input",function(){
+  $("#ntCount").textContent=countWords(this.value)+" كلمة — "+this.value.length+" حرف"});
+$("#ntDl").addEventListener("click",function(){
+  var t=$("#ntText").value;
+  if(!t.trim()){toast("الملاحظة فارغة");return}
+  var title=$("#ntTitle").value.trim()||"ملاحظتي";
+  downloadText(title+"\n\n"+t,title.replace(/[\\/:*?"<>|]/g,"-")+".txt");
+  toast("تنزّلت الملاحظة ✓")});
+$("#ntCopy").addEventListener("click",function(){
+  if($("#ntText").value)copyText($("#ntText").value);else toast("الملاحظة فارغة")});
+$("#ntClear").addEventListener("click",function(){
+  $("#ntText").value="";$("#ntTitle").value="";
+  $("#ntText").dispatchEvent(new Event("input"));toast("تمسحت")});
+</script>
+</body>
+</html>
